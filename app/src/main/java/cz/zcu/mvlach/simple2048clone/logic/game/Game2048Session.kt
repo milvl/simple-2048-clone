@@ -6,8 +6,8 @@ import kotlin.math.ln
 /**
  * Enum with game states
  */
-enum class GameState {
-    GAME_IDLE, GAME_END, GAME_WIN
+enum class GameSessionState {
+    GAME_SESSION_IDLE, GAME_SESSION_END, GAME_SESSION_WIN
 }
 
 /**
@@ -22,7 +22,7 @@ enum class Direction {
  *
  * @param targetScore Target score to hit, on invalid value reverts to 2048
  */
-class Game2048(targetScore: Int?, board: Array<Array<Int>>?) {
+class Game2048Session(targetScore: Int?, board: Array<Array<Int>>?) {
     companion object {
         const val SCORE_CAP: Int = 131072      // on 4x4 board, 131072 is the maximum score
         const val DEFAULT_TARGET_SCORE: Int = 2048
@@ -84,7 +84,7 @@ class Game2048(targetScore: Int?, board: Array<Array<Int>>?) {
      * @param board The board to copy
      * @return The board copy
      */
-    private fun getGameCopy(): Game2048 {
+    private fun getGameCopy(): Game2048Session {
         val boardCopy: Array<Array<Int>> = Array(gameBoard.size) { Array(gameBoard[0].size) { 0 } }
         for (i in gameBoard.indices) {
             for (j in gameBoard[0].indices) {
@@ -92,7 +92,7 @@ class Game2048(targetScore: Int?, board: Array<Array<Int>>?) {
             }
         }
 
-        val gameCopy: Game2048 = Game2048(targetScore, boardCopy)
+        val gameCopy: Game2048Session = Game2048Session(targetScore, boardCopy)
         gameCopy.startGame()
 
         return gameCopy
@@ -148,7 +148,7 @@ class Game2048(targetScore: Int?, board: Array<Array<Int>>?) {
      *
      * @return GameState state of the game
      */
-    fun checkBoard(): GameState {
+    fun checkBoard(): GameSessionState {
         if (!gameStarted)
             throw Exception("Game have not started.")
         var filledCount = 0
@@ -157,16 +157,16 @@ class Game2048(targetScore: Int?, board: Array<Array<Int>>?) {
                 if (nodeVal != 0)
                     filledCount++
                 if (nodeVal == targetScore) {
-                    return GameState.GAME_WIN
+                    return GameSessionState.GAME_SESSION_WIN
                 }
             }
         }
 
         // possible game end
         if (maxFilledCount == filledCount) {
-            return if (newMovePossible()) GameState.GAME_IDLE else GameState.GAME_END
+            return if (newMovePossible()) GameSessionState.GAME_SESSION_IDLE else GameSessionState.GAME_SESSION_END
         } else {
-            return GameState.GAME_IDLE
+            return GameSessionState.GAME_SESSION_IDLE
         }
     }
 
