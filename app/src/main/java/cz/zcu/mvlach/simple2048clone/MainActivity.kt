@@ -3,6 +3,7 @@ package cz.zcu.mvlach.simple2048clone
 import GameViewModel
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
@@ -29,6 +30,11 @@ class MainActivity : ComponentActivity() {
                 val navTo: (GameState) -> Unit = { state ->
                     viewModel.navigateTo(state)
                 }
+
+                // handle back button
+                BackHandler(enabled = true, onBack = {
+                    viewModel.navigateBack()
+                })
 
                 when (gameState) {
                     GameState.MAIN_MENU -> {

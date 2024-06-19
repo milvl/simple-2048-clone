@@ -11,4 +11,13 @@ class GameViewModel : ViewModel() {
     fun navigateTo(state: GameState) {
         _uiState.value = state
     }
+
+    fun navigateBack() {
+        when (_uiState.value) {
+            GameState.GAME_SESSION -> _uiState.value = GameState.MAIN_MENU
+            GameState.SETTINGS -> _uiState.value = GameState.MAIN_MENU
+            GameState.LEADERBOARDS -> _uiState.value = GameState.MAIN_MENU
+            else -> {}  // or finish the activity
+        }
+    }
 }
