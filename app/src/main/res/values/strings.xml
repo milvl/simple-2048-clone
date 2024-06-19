@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">Simple2048Clone</string>
+    <string name="title">Simple 2048</string>
     <string name="button_new_game">New Game</string>
     <string name="button_settings">Settings</string>
     <string name="button_leaderboards">Leaderboards</string>

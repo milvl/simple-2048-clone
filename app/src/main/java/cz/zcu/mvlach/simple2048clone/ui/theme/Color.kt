@@ -11,4 +11,7 @@ val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
 
 val PrimaryOrange = Color(0xFFFFC800)
+val PrimaryOrangeGradient = Color(0xFFFFDC14)
+val DarkerPrimaryOrange = Color(0xFFE2B100)
 val BackgroundGray = Color(0xFFFAF9F6)
+val DarkerBackgroundGray = Color(0xFFBEBEBE)
