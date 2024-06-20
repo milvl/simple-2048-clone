@@ -1,46 +1,37 @@
 package cz.zcu.mvlach.simple2048clone.ui.screens
 
-import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cz.zcu.mvlach.simple2048clone.R
-import cz.zcu.mvlach.simple2048clone.ui.theme.BackgroundGray
 import cz.zcu.mvlach.simple2048clone.ui.theme.DarkerBackgroundGray
 import cz.zcu.mvlach.simple2048clone.ui.theme.DarkerPrimaryOrange
 import cz.zcu.mvlach.simple2048clone.ui.theme.PrimaryOrangeGradient
+import kotlin.math.sqrt
 
 /**
  * Main menu screen
@@ -52,6 +43,21 @@ fun MainMenu(onNewGame: () -> Unit, onSettings: () -> Unit, onLeaderboards: () -
     val buttonWidth = (minOf(localConf.screenWidthDp, localConf.screenHeightDp) / 2).dp
     val buttonHeight = (minOf(localConf.screenWidthDp, localConf.screenHeightDp) / 8).dp
     val headerHeight = (minOf(localConf.screenWidthDp, localConf.screenHeightDp) / 5).dp
+    val headerWidth = buttonWidth
+    // determine the base dimension for scaling
+    val aspectRatio = maxOf(localConf.screenWidthDp, localConf.screenHeightDp).toFloat() / minOf(localConf.screenWidthDp, localConf.screenHeightDp)
+    val standardAspectRatio = 16f / 9f
+    val referenceDimension = if (aspectRatio >= standardAspectRatio) {
+        // use the smaller dimension for wider screens
+        minOf(localConf.screenWidthDp, localConf.screenHeightDp).toFloat()
+    } else {
+        // use geometric mean for other aspect ratios
+        sqrt((localConf.screenWidthDp * localConf.screenHeightDp).toDouble()).toFloat()
+    }
+
+    val fontSizeFactor = if (aspectRatio >= standardAspectRatio) 0.0215 else 0.02  // Adjust factor based on aspect ratio
+    val headerFontSize = with(LocalDensity.current) { (referenceDimension.dp.toPx() * fontSizeFactor).sp }
+    val buttonFontSize = with(LocalDensity.current) { (referenceDimension.dp.toPx() * fontSizeFactor * 0.75).sp }
     val buttonSpace = (minOf(localConf.screenWidthDp, localConf.screenHeightDp) / 10).dp
     val buttonMod = Modifier
         .width(buttonWidth)
@@ -76,10 +82,11 @@ fun MainMenu(onNewGame: () -> Unit, onSettings: () -> Unit, onLeaderboards: () -
         verticalArrangement = Arrangement.Center
     ) {
         Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier
                 .height(headerHeight)
+                .width(headerWidth)
                 .clip(MaterialTheme.shapes.medium)
-//                .background(MaterialTheme.colorScheme.primary)
                 .background(
                     brush = Brush.horizontalGradient(
                         colors = listOf(
@@ -95,12 +102,12 @@ fun MainMenu(onNewGame: () -> Unit, onSettings: () -> Unit, onLeaderboards: () -
             // text
             Text(
                 text = context.getString(R.string.title),
-                style = MaterialTheme.typography.headlineLarge,
+                style = MaterialTheme.typography.headlineLarge.copy(fontSize = headerFontSize),
                 fontWeight = FontWeight.ExtraBold,
                 fontFamily = FontFamily.Monospace,
                 color = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier
-                    .padding(headerHeight / 4, headerHeight / 4, headerHeight / 4, 0.dp)
+                    .padding(headerHeight / 4, headerHeight / 4, headerHeight / 4, headerHeight / 4)
             )
             // text outline
             Text(
@@ -112,12 +119,13 @@ fun MainMenu(onNewGame: () -> Unit, onSettings: () -> Unit, onLeaderboards: () -
                                 join = StrokeJoin.Round
                             ),
                             color = DarkerBackgroundGray,
+                            fontSize = headerFontSize
                         )
                 ,
                 fontWeight = FontWeight.ExtraBold,
                 fontFamily = FontFamily.Monospace,
                 modifier = Modifier
-                    .padding(headerHeight / 4, headerHeight / 4, headerHeight / 4, 0.dp)
+                    .padding(headerHeight / 4, headerHeight / 4, headerHeight / 4, headerHeight / 4)
             )
         }
 
@@ -130,7 +138,7 @@ fun MainMenu(onNewGame: () -> Unit, onSettings: () -> Unit, onLeaderboards: () -
         {
             Text(
                 text = context.getString(R.string.button_new_game),
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = buttonFontSize)
             )
         }
 
@@ -143,7 +151,7 @@ fun MainMenu(onNewGame: () -> Unit, onSettings: () -> Unit, onLeaderboards: () -
         {
             Text(
                 text = context.getString(R.string.button_settings),
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = buttonFontSize)
             )
         }
 
@@ -156,7 +164,7 @@ fun MainMenu(onNewGame: () -> Unit, onSettings: () -> Unit, onLeaderboards: () -
         {
             Text(
                 text = context.getString(R.string.button_leaderboards),
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = buttonFontSize)
             )
         }
     }

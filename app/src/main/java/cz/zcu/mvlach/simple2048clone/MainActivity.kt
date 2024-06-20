@@ -5,8 +5,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.remember
+import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.zcu.mvlach.simple2048clone.state.GameState
 import cz.zcu.mvlach.simple2048clone.ui.screens.EndScreen
 import cz.zcu.mvlach.simple2048clone.ui.screens.GameSession
@@ -22,75 +23,50 @@ class MainActivity : ComponentActivity() {
         // equivalent to setContentView
         setContent {
             Simple2048CloneTheme {
-                // initialize the game state on first run
-                val viewModel = remember { GameViewModel() }
-                val gameState = viewModel.uiState.collectAsState().value
+                AppContent()
+            }
+        }
+    }
 
-                // function to navigate to different screens
-                val navTo: (GameState) -> Unit = { state ->
-                    viewModel.navigateTo(state)
-                }
+    @Composable
+    fun AppContent(viewModel: GameViewModel = viewModel()) {
+        // initialize the game state on first run
+        val gameState = viewModel.uiState.collectAsState().value
 
-                // handle back button
-                BackHandler(enabled = true, onBack = {
-                    viewModel.navigateBack()
-                })
+        // function to navigate to different screens
+        val navTo: (GameState) -> Unit = { state ->
+            viewModel.navigateTo(state)
+        }
 
-                when (gameState) {
-                    GameState.MAIN_MENU -> {
-                        MainMenu(
-                            onNewGame = { navTo(GameState.GAME_SESSION) },
-                            onSettings = { navTo(GameState.SETTINGS) },
-                            onLeaderboards = { navTo(GameState.LEADERBOARDS) }
-                        )
-                    }
+        // handle back button
+        BackHandler(enabled = true, onBack = {
+            viewModel.navigateBack()
+        })
 
-                    GameState.GAME_SESSION -> {
-                        GameSession()
-                    }
+        when (gameState) {
+            GameState.MAIN_MENU -> {
+                MainMenu(
+                    onNewGame = { navTo(GameState.GAME_SESSION) },
+                    onSettings = { navTo(GameState.SETTINGS) },
+                    onLeaderboards = { navTo(GameState.LEADERBOARDS) }
+                )
+            }
 
-                    GameState.END_SCREEN -> {
-                        EndScreen()
-                    }
+            GameState.GAME_SESSION -> {
+                GameSession()
+            }
 
-                    GameState.SETTINGS -> {
-                        Settings()
-                    }
+            GameState.END_SCREEN -> {
+                EndScreen()
+            }
 
-                    GameState.LEADERBOARDS -> {
-                        Leaderboards()
-                    }
-                }
+            GameState.SETTINGS -> {
+                Settings()
+            }
+
+            GameState.LEADERBOARDS -> {
+                Leaderboards()
             }
         }
     }
 }
-
-//@Composable
-//fun Greeting(name: String, modifier: Modifier = Modifier) {
-//    // to stack them vertically
-//    Column (
-//        modifier = modifier
-//            .padding(16.dp)
-//            .size(400.dp),
-//        horizontalAlignment = Alignment.CenterHorizontally,
-//        verticalArrangement = Arrangement.Center
-//    )
-//    {
-//        Text(
-//            text = "Hello $name!",
-//            modifier = modifier,
-//            color = MaterialTheme.colorScheme.primary,
-//            fontSize = 30.sp
-//        )
-//        Text(text = "Some other text")
-//    }
-//}
-//
-//@Preview(showBackground = true)
-//@Composable
-//fun GreetingPreview() {
-//    Simple2048CloneTheme {
-//        Greeting("mvlach")
-//    }
-//}
