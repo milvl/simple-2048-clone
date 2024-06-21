@@ -50,7 +50,9 @@ private val GameColorPalette = lightColorScheme(
     onPrimary = Color.White, // for text or icons on primary colored surfaces
     onSecondary = Color.White, // for text or icons on secondary colored surfaces
     onBackground = Color.DarkGray, // for text or elements on the background
-    onSurface = Color.DarkGray // for text or elements on surfaces
+    onSurface = Color.DarkGray, // for text or elements on surfaces
+    tertiary = Color.Black,
+    onTertiary = Color.White
 )
 
 /**

@@ -28,6 +28,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Main content of the app.
+     * Here the view model is initialized and the game state is observed.
+     * Based on the game state, different screens are displayed.
+     */
     @Composable
     fun AppContent(viewModel: GameViewModel = viewModel()) {
         // initialize the game state on first run
