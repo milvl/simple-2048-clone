@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Simple2048Clone" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Simple2048Clone" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- added to hide action bar -->
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+    </style>
 </resources>

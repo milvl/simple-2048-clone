@@ -101,7 +101,7 @@ fun MainMenu(onNewGame: () -> Unit, onSettings: () -> Unit, onLeaderboards: () -
         {
             // text
             Text(
-                text = context.getString(R.string.title),
+                text = context.getString(R.string.main_menu_title),
                 style = MaterialTheme.typography.headlineLarge.copy(fontSize = headerFontSize),
                 fontWeight = FontWeight.ExtraBold,
                 fontFamily = FontFamily.Monospace,
@@ -111,7 +111,7 @@ fun MainMenu(onNewGame: () -> Unit, onSettings: () -> Unit, onLeaderboards: () -
             )
             // text outline
             Text(
-                text = context.getString(R.string.title),
+                text = context.getString(R.string.main_menu_title),
                 style = MaterialTheme.typography.headlineLarge.copy(
                             drawStyle = Stroke(
                                 miter = 1f,
@@ -137,7 +137,7 @@ fun MainMenu(onNewGame: () -> Unit, onSettings: () -> Unit, onLeaderboards: () -
         )
         {
             Text(
-                text = context.getString(R.string.button_new_game),
+                text = context.getString(R.string.main_menu_label_button_new_game),
                 style = MaterialTheme.typography.bodyLarge.copy(fontSize = buttonFontSize)
             )
         }
@@ -150,7 +150,7 @@ fun MainMenu(onNewGame: () -> Unit, onSettings: () -> Unit, onLeaderboards: () -
         )
         {
             Text(
-                text = context.getString(R.string.button_settings),
+                text = context.getString(R.string.main_menu_button_label_button_settings),
                 style = MaterialTheme.typography.bodyLarge.copy(fontSize = buttonFontSize)
             )
         }
@@ -163,7 +163,7 @@ fun MainMenu(onNewGame: () -> Unit, onSettings: () -> Unit, onLeaderboards: () -
         )
         {
             Text(
-                text = context.getString(R.string.button_leaderboards),
+                text = context.getString(R.string.main_menu_label_button_leaderboards),
                 style = MaterialTheme.typography.bodyLarge.copy(fontSize = buttonFontSize)
             )
         }
