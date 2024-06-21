@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+!/all-in-one.txt
+!/concat_code.py
+!/.idea/deploymentTargetDropDown.xml
