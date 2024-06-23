@@ -40,6 +40,15 @@ class GameViewModel(private val db: AppDatabase, private val dbSettingsLabels: D
         viewModelScope.launch {
             db.settingsDao().saveSetting(Setting(settingName, settingValue))
         }
+
+        // update the current state to trigger recomposition if needed
+        val newSettingsState = _gameState.value.settingsState.copy()
+        when (settingName) {
+            dbSettingsLabels.sound -> newSettingsState.isSoundEnabled = settingValue.toBoolean()
+            dbSettingsLabels.vibration -> newSettingsState.isVibrationEnabled = settingValue.toBoolean()
+            dbSettingsLabels.targetScore -> newSettingsState.targetScore = settingValue.toInt()
+        }
+        _gameState.value = _gameState.value.copy(settingsState = newSettingsState)
     }
 
     /**

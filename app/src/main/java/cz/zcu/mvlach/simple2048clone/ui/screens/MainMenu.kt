@@ -3,6 +3,7 @@ package cz.zcu.mvlach.simple2048clone.ui.screens
 import GameViewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,8 @@ import cz.zcu.mvlach.simple2048clone.state.GameUIState
 import cz.zcu.mvlach.simple2048clone.ui.theme.DarkerBackgroundGray
 import cz.zcu.mvlach.simple2048clone.ui.theme.DarkerPrimaryOrange
 import cz.zcu.mvlach.simple2048clone.ui.theme.PrimaryOrangeGradient
+import cz.zcu.mvlach.simple2048clone.utils.SoundManager
+import cz.zcu.mvlach.simple2048clone.utils.VibrationManager
 import kotlin.math.sqrt
 
 /**
@@ -42,6 +45,9 @@ import kotlin.math.sqrt
 fun MainMenu(viewModel: GameViewModel) {
     val context = LocalContext.current
     val localConf = LocalConfiguration.current
+    val vibrationManager = VibrationManager()
+    val soundManager = SoundManager()
+
     val buttonWidth = (minOf(localConf.screenWidthDp, localConf.screenHeightDp) / 2).dp
     val buttonHeight = (minOf(localConf.screenWidthDp, localConf.screenHeightDp) / 8).dp
     val headerHeight = (minOf(localConf.screenWidthDp, localConf.screenHeightDp) / 5).dp
@@ -79,7 +85,11 @@ fun MainMenu(viewModel: GameViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
+            .padding(16.dp)
+            .clickable {
+                soundManager.playSound(context)
+                vibrationManager.triggerVibration(context)
+            },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
