@@ -6,24 +6,47 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import cz.zcu.mvlach.simple2048clone.state.GameState
+import androidx.room.Room
+import cz.zcu.mvlach.simple2048clone.constants.Constants
+import cz.zcu.mvlach.simple2048clone.db.AppDatabase
+import cz.zcu.mvlach.simple2048clone.constants.DBSettingsLabels
+import cz.zcu.mvlach.simple2048clone.state.GameUIState
 import cz.zcu.mvlach.simple2048clone.ui.screens.EndScreen
 import cz.zcu.mvlach.simple2048clone.ui.screens.GameSession
 import cz.zcu.mvlach.simple2048clone.ui.screens.Leaderboards
 import cz.zcu.mvlach.simple2048clone.ui.screens.MainMenu
 import cz.zcu.mvlach.simple2048clone.ui.screens.Settings
 import cz.zcu.mvlach.simple2048clone.ui.theme.Simple2048CloneTheme
+import cz.zcu.mvlach.simple2048clone.viewmodel.GameViewModelFactory
 
+/**
+ * Main activity of the app.
+ * Initializes the database and sets the content of the app.
+ */
 class MainActivity : ComponentActivity() {
+    private lateinit var db : AppDatabase
+
+    /**
+     * Initializes the database and sets the content of the app.
+     *
+     * @param savedInstanceState the saved instance state
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // initialize the database
+        db = Room.databaseBuilder(
+            applicationContext,
+            AppDatabase::class.java, applicationContext.getString(R.string.database_name)
+        ).build()
 
         // equivalent to setContentView
         setContent {
             Simple2048CloneTheme {
-                AppContent()
+                AppContent(db)
             }
         }
     }
@@ -34,42 +57,40 @@ class MainActivity : ComponentActivity() {
      * Based on the game state, different screens are displayed.
      */
     @Composable
-    fun AppContent(viewModel: GameViewModel = viewModel()) {
+    fun AppContent(db: AppDatabase) {
         // initialize the game state on first run
-        val gameState = viewModel.uiState.collectAsState().value
-
-        // function to navigate to different screens
-        val navTo: (GameState) -> Unit = { state ->
-            viewModel.navigateTo(state)
-        }
+        val context = LocalContext.current
+        val dbSettingsLabels = DBSettingsLabels(
+            sound = context.getString(R.string.settings_db_label_sound),
+            vibration = context.getString(R.string.settings_db_label_vibration),
+            targetScore = context.getString(R.string.settings_db_label_target_score)
+        )
+        val viewModel: GameViewModel = viewModel(factory = GameViewModelFactory(db, dbSettingsLabels))
+        val gameState = viewModel.gameState.collectAsStateWithLifecycle().value
 
         // handle back button
         BackHandler(enabled = true, onBack = {
             viewModel.navigateBack()
         })
 
-        when (gameState) {
-            GameState.MAIN_MENU -> {
-                MainMenu(
-                    onNewGame = { navTo(GameState.GAME_SESSION) },
-                    onSettings = { navTo(GameState.SETTINGS) },
-                    onLeaderboards = { navTo(GameState.LEADERBOARDS) }
-                )
+        when (gameState.gameUIState) {
+            GameUIState.MAIN_MENU -> {
+                MainMenu(viewModel)
             }
 
-            GameState.GAME_SESSION -> {
+            GameUIState.GAME_SESSION -> {
                 GameSession()
             }
 
-            GameState.END_SCREEN -> {
+            GameUIState.END_SCREEN -> {
                 EndScreen()
             }
 
-            GameState.SETTINGS -> {
-                Settings()
+            GameUIState.SETTINGS -> {
+                Settings(viewModel, Constants.ALLOWED_TARGET_SCORES)
             }
 
-            GameState.LEADERBOARDS -> {
+            GameUIState.LEADERBOARDS -> {
                 Leaderboards()
             }
         }

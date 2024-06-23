@@ -1,5 +1,6 @@
 package cz.zcu.mvlach.simple2048clone.ui.screens
 
+import GameViewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.DropdownMenu
@@ -21,7 +22,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.zcu.mvlach.simple2048clone.R
+import cz.zcu.mvlach.simple2048clone.constants.Constants
 import cz.zcu.mvlach.simple2048clone.ui.theme.DarkerBackgroundGray
 import cz.zcu.mvlach.simple2048clone.ui.theme.SettingsOptionOverlay
 import cz.zcu.mvlach.simple2048clone.ui.theme.SettingsOptionOverlaySecondary
@@ -31,7 +34,7 @@ import cz.zcu.mvlach.simple2048clone.ui.theme.SettingsOptionOverlaySecondary
  * @return a composable representing the settings screen
  */
 @Composable
-fun Settings() {
+fun Settings(viewModel: GameViewModel, allowedTargetScores: List<Int>) {
     val context = LocalContext.current
     val localConf = LocalConfiguration.current
     val sidesPaddingToScreenWidthScale = 0.1f
@@ -41,6 +44,14 @@ fun Settings() {
     val titleTopPadding = rowHorizontalPadding
     val rowVerticalGap: Dp = (localConf.screenHeightDp * gapToScreenHeightScale).dp
 
+    // collecting settings values directly within the composable
+    val soundSettingDBLabel = context.getString(R.string.settings_db_label_sound)
+    val soundSetting = viewModel.getSettingValue(soundSettingDBLabel).collectAsStateWithLifecycle(initialValue = Constants.SETTING_SOUND_DEFAULT).value
+    val vibrationSettingDBLabel = context.getString(R.string.settings_db_label_vibration)
+    val vibrationSetting = viewModel.getSettingValue(vibrationSettingDBLabel).collectAsStateWithLifecycle(initialValue = Constants.SETTING_VIBRATION_DEFAULT).value
+    val targetScoreSettingDBLabel = context.getString(R.string.settings_db_label_target_score)
+    val targetScoreSetting = viewModel.getSettingValue(targetScoreSettingDBLabel).collectAsStateWithLifecycle(initialValue = Constants.SETTING_TARGET_SCORE_DEFAULT).value
+
 
     Column(
         modifier = Modifier
@@ -49,7 +60,7 @@ fun Settings() {
             .background(DarkerBackgroundGray),
         verticalArrangement = Arrangement.Top
     ) {
-        // Settings Title
+        // settings Title
         Text(
             text = context.getString(R.string.settings_title),
             style = MaterialTheme.typography.headlineLarge,
@@ -59,6 +70,7 @@ fun Settings() {
             color = MaterialTheme.colorScheme.onBackground
         )
 
+        // body
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -71,8 +83,10 @@ fun Settings() {
                 // sound switch
                 SettingsOptionSwitch(
                     label = context.getString(R.string.settings_label_switch_sound),
-                    isChecked = false,
-                    onCheckedChange = {},
+                    isChecked = soundSetting.toBoolean(),
+                    onCheckedChange = {
+                        viewModel.saveSetting(context.getString(R.string.settings_db_label_sound), it.toString())
+                    },
                     background = SettingsOptionOverlay,
                     horizontalPadding = rowHorizontalPadding,
                     verticalMargin = rowVerticalGap
@@ -81,8 +95,10 @@ fun Settings() {
                 // vibration switch
                 SettingsOptionSwitch(
                     label = context.getString(R.string.settings_label_switch_vibration),
-                    isChecked = false,
-                    onCheckedChange = {},
+                    isChecked = vibrationSetting.toBoolean(),
+                    onCheckedChange = {
+                        viewModel.saveSetting(context.getString(R.string.settings_db_label_vibration), it.toString())
+                    },
                     background = SettingsOptionOverlay,
                     horizontalPadding = rowHorizontalPadding,
                     verticalMargin = rowVerticalGap
@@ -91,12 +107,14 @@ fun Settings() {
                 // target score setting
                 SettingsOptionPicker(
                     label = context.getString(R.string.settings_label_target_score),
-                    value = 2048,
-                    onValueChange = {},
+                    value = if (targetScoreSetting.toIntOrNull() != null) targetScoreSetting.toInt() else 2048,
+                    onValueChange = {
+                        viewModel.saveSetting(context.getString(R.string.settings_db_label_target_score), it.toString())
+                    },
                     background = SettingsOptionOverlay,
                     horizontalPadding = rowHorizontalPadding,
                     verticalMargin = rowVerticalGap,
-                    options = listOf(2048, 4096, 8192)
+                    options = allowedTargetScores
                 )
             }
         }

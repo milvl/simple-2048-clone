@@ -1,8 +1,18 @@
 package cz.zcu.mvlach.simple2048clone.state
 
+import cz.zcu.mvlach.simple2048clone.logic.game.Game2048Session
+
 /**
- * Enum class representing the current state of the game.
+ * Data class representing the current state of the game.
+ *
+ * @param gameUIState the current state of the game
+ * @param settingsState the current state of the settings
+ * @param game the current game session
+ * @param score the current score
  */
-enum class GameState {
-    MAIN_MENU, GAME_SESSION, SETTINGS, END_SCREEN, LEADERBOARDS
-}
+data class GameState(
+    var gameUIState : GameUIState = GameUIState.MAIN_MENU,
+    val settingsState : SettingsState = SettingsState(),
+    var game : Game2048Session? = null,
+    var score : Int? = null
+)

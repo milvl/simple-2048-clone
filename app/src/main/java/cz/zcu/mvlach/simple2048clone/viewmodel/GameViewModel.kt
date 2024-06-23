@@ -1,32 +1,101 @@
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import cz.zcu.mvlach.simple2048clone.constants.Constants
+import cz.zcu.mvlach.simple2048clone.db.AppDatabase
+import cz.zcu.mvlach.simple2048clone.constants.DBSettingsLabels
+import cz.zcu.mvlach.simple2048clone.db.entities.Setting
 import cz.zcu.mvlach.simple2048clone.state.GameState
+import cz.zcu.mvlach.simple2048clone.state.GameUIState
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.launch
 
 /**
- * ViewModel for the game screen.
- * It holds the current state of the game screen.
+ * ViewModel for the game.
+ * It holds the current state of the game.
  * Used for business logic and navigation.
+ *
+ * @param db the database
  */
-class GameViewModel : ViewModel() {
-    private val _uiState = MutableStateFlow(GameState.MAIN_MENU)
-    val uiState: StateFlow<GameState> = _uiState
+class GameViewModel(private val db: AppDatabase, private val dbSettingsLabels: DBSettingsLabels) : ViewModel() {
+    private val _gameState = MutableStateFlow(GameState())
+    val gameState: StateFlow<GameState> = _gameState
+
+    /**
+     * The current UI state.
+     */
+    init {
+        loadSettings()
+    }
+
+    /**
+     * Saves a setting to the database.
+     *
+     * @param settingName the name of the setting
+     * @param settingValue the value of the setting
+     */
+    fun saveSetting(settingName: String, settingValue: String) {
+        viewModelScope.launch {
+            db.settingsDao().saveSetting(Setting(settingName, settingValue))
+        }
+    }
+
+    /**
+     * Updates the current game state.
+     */
+    private fun loadSettings() {
+        viewModelScope.launch {
+            var soundEnabled = db.settingsDao().getSetting(dbSettingsLabels.sound!!).firstOrNull()
+            var vibrationEnabled = db.settingsDao().getSetting(dbSettingsLabels.vibration!!).firstOrNull()
+            var targetScore = db.settingsDao().getSetting(dbSettingsLabels.targetScore!!).firstOrNull()
+
+            // if any of the settings is not present, set the default value
+            if (soundEnabled == null) {
+                soundEnabled = Constants.SETTING_SOUND_DEFAULT
+                saveSetting(dbSettingsLabels.sound, soundEnabled)
+            }
+            if (vibrationEnabled == null) {
+                vibrationEnabled = Constants.SETTING_VIBRATION_DEFAULT
+                saveSetting(dbSettingsLabels.vibration, vibrationEnabled)
+            }
+            if (targetScore == null) {
+                targetScore = Constants.SETTING_TARGET_SCORE_DEFAULT
+                saveSetting(dbSettingsLabels.targetScore, targetScore)
+            }
+            _gameState.value.settingsState.isSoundEnabled = soundEnabled.toBoolean()
+            _gameState.value.settingsState.isVibrationEnabled = vibrationEnabled.toBoolean()
+            _gameState.value.settingsState.targetScore = targetScore.toInt()
+        }
+
+    }
+
+    /**
+     * Gets a setting value from the database.
+     *
+     * @param settingName the name of the setting
+     * @return the value of the setting
+     */
+    fun getSettingValue(settingName: String): Flow<String> {
+        return db.settingsDao().getSetting(settingName)
+    }
 
     /**
      * Navigates to a different screen based on provided state.
      */
-    fun navigateTo(state: GameState) {
-        _uiState.value = state
+    fun navigateTo(state: GameUIState) {
+        _gameState.value = _gameState.value.copy(gameUIState = state)
     }
 
     /**
      * Navigates back to a different screen based on the current state.
      */
     fun navigateBack() {
-        when (_uiState.value) {
-            GameState.GAME_SESSION -> navigateTo(GameState.MAIN_MENU)
-            GameState.SETTINGS -> navigateTo(GameState.MAIN_MENU)
-            GameState.LEADERBOARDS -> navigateTo(GameState.MAIN_MENU)
+        when (_gameState.value.gameUIState) {
+            GameUIState.GAME_SESSION -> navigateTo(GameUIState.MAIN_MENU)
+            GameUIState.SETTINGS -> navigateTo(GameUIState.MAIN_MENU)
+            GameUIState.LEADERBOARDS -> navigateTo(GameUIState.MAIN_MENU)
             else -> {}  // or finish the activity
         }
     }

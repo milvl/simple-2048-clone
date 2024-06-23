@@ -2,7 +2,6 @@ plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.jetbrainsKotlinAndroid)
     kotlin("kapt")
-    id("com.google.devtools.ksp") version "2.0.0-1.0.21"
 }
 
 android {
@@ -78,7 +77,4 @@ dependencies {
     annotationProcessor("androidx.room:room-compiler:$roomVersion")
     // to use Kotlin annotation processing tool (kapt)
     kapt("androidx.room:room-compiler:$roomVersion")
-    // to use Kotlin Symbol Processing (KSP)
-    ksp("androidx.room:room-compiler:$roomVersion")
-
 }

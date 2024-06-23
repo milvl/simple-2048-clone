@@ -12,4 +12,12 @@
     <string name="settings_label_switch_sound">Sound</string>
     <string name="settings_label_switch_vibration">Vibration</string>
     <string name="settings_label_target_score">Target Score</string>
+
+    <!-- Database -->
+    <string name="database_name">simple2048clone-db</string>
+    <string name="settings_table">Setting</string>
+    <string name="leaderboards_table">LeaderboardEntry</string>
+    <string name="settings_db_label_sound">sound</string>
+    <string name="settings_db_label_vibration">vibration</string>
+    <string name="settings_db_label_target_score">target_score</string>
 </resources>

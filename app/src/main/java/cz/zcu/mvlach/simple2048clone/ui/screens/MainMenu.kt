@@ -1,5 +1,6 @@
 package cz.zcu.mvlach.simple2048clone.ui.screens
 
+import GameViewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cz.zcu.mvlach.simple2048clone.R
+import cz.zcu.mvlach.simple2048clone.state.GameUIState
 import cz.zcu.mvlach.simple2048clone.ui.theme.DarkerBackgroundGray
 import cz.zcu.mvlach.simple2048clone.ui.theme.DarkerPrimaryOrange
 import cz.zcu.mvlach.simple2048clone.ui.theme.PrimaryOrangeGradient
@@ -37,7 +39,7 @@ import kotlin.math.sqrt
  * Main menu screen
  */
 @Composable
-fun MainMenu(onNewGame: () -> Unit, onSettings: () -> Unit, onLeaderboards: () -> Unit) {
+fun MainMenu(viewModel: GameViewModel) {
     val context = LocalContext.current
     val localConf = LocalConfiguration.current
     val buttonWidth = (minOf(localConf.screenWidthDp, localConf.screenHeightDp) / 2).dp
@@ -132,7 +134,7 @@ fun MainMenu(onNewGame: () -> Unit, onSettings: () -> Unit, onLeaderboards: () -
         // new game button
         Spacer(Modifier.height(buttonSpace))
         Button(
-            onClick = onNewGame,
+            onClick = { viewModel.navigateTo(GameUIState.GAME_SESSION) },
             modifier = buttonMod
         )
         {
@@ -145,7 +147,7 @@ fun MainMenu(onNewGame: () -> Unit, onSettings: () -> Unit, onLeaderboards: () -
         // settings button
         Spacer(modifier = Modifier.height(buttonSpace))
         Button(
-            onClick = onSettings,
+            onClick = { viewModel.navigateTo(GameUIState.SETTINGS) },
             modifier = buttonMod
         )
         {
@@ -158,7 +160,7 @@ fun MainMenu(onNewGame: () -> Unit, onSettings: () -> Unit, onLeaderboards: () -
         // leaderboards button
         Spacer(modifier = Modifier.height(buttonSpace))
         Button(
-            onClick = onLeaderboards,
+            onClick = { viewModel.navigateTo(GameUIState.LEADERBOARDS) },
             modifier = buttonMod
         )
         {
