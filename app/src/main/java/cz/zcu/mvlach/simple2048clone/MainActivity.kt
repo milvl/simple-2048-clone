@@ -1,14 +1,11 @@
 package cz.zcu.mvlach.simple2048clone
 
-import GameViewModel
+import cz.zcu.mvlach.simple2048clone.viewmodel.GameViewModel
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableIntState
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -35,7 +32,6 @@ class MainActivity : ComponentActivity() {
     private lateinit var db : AppDatabase
     private lateinit var soundManager: SoundManager
     private lateinit var vibrationManager: VibrationManager
-    private lateinit var leaderboardsSelectedTargetScore: MutableIntState
 
     /**
      * Initializes the database and sets the content of the app.
@@ -77,7 +73,6 @@ class MainActivity : ComponentActivity() {
         )
         val viewModel: GameViewModel = viewModel(factory = GameViewModelFactory(db, dbSettingsLabels))
         val gameState = viewModel.gameState.collectAsStateWithLifecycle().value
-        leaderboardsSelectedTargetScore = remember { mutableIntStateOf(gameState.settingsState.targetScore) }
 
         // setup sound and vibration managers
         soundManager.setAllowed(gameState.settingsState.isSoundEnabled)
@@ -96,7 +91,7 @@ class MainActivity : ComponentActivity() {
             }
 
             GameUIState.GAME_SESSION -> {
-                GameSession()
+                GameSession(viewModel, soundManager, vibrationManager)
             }
 
             GameUIState.END_SCREEN -> {

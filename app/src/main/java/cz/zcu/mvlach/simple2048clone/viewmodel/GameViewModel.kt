@@ -1,3 +1,5 @@
+package cz.zcu.mvlach.simple2048clone.viewmodel
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cz.zcu.mvlach.simple2048clone.constants.Constants
@@ -5,6 +7,8 @@ import cz.zcu.mvlach.simple2048clone.db.AppDatabase
 import cz.zcu.mvlach.simple2048clone.constants.DBSettingsLabels
 import cz.zcu.mvlach.simple2048clone.db.entities.LeaderboardEntry
 import cz.zcu.mvlach.simple2048clone.db.entities.Setting
+import cz.zcu.mvlach.simple2048clone.logic.game.Direction
+import cz.zcu.mvlach.simple2048clone.logic.game.Game2048Session
 import cz.zcu.mvlach.simple2048clone.state.GameState
 import cz.zcu.mvlach.simple2048clone.state.GameUIState
 import kotlinx.coroutines.flow.Flow
@@ -12,6 +16,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import cz.zcu.mvlach.simple2048clone.logic.game.Game2048Session.NewlyFormedTile
+import cz.zcu.mvlach.simple2048clone.logic.game.Game2048Session.MoveResult
+import cz.zcu.mvlach.simple2048clone.logic.game.GameSessionState
 
 /**
  * ViewModel for the game.
@@ -151,5 +158,42 @@ class GameViewModel(private val db: AppDatabase, private val dbSettingsLabels: D
      */
     fun setLeaderboardsScreenSelectedTargetScore(score: Int) {
         _gameState.value = _gameState.value.copy(leaderboardsSelectedTargetScore = score)
+    }
+
+    /**
+     * Starts a new game session.
+     */
+    fun startGameSession(): NewlyFormedTile {
+        _gameState.value = _gameState.value.copy(game = Game2048Session(_gameState.value.settingsState.targetScore, null))
+        return _gameState.value.game!!.startGame()
+    }
+
+    /**
+     * Checks the current game session.
+     *
+     * @return the state of the game session
+     */
+    fun checkGameSession(): GameSessionState? {
+        if (_gameState.value.gameUIState != GameUIState.GAME_SESSION) {
+            throw IllegalStateException("Game session not started.")
+        }
+        if (_gameState.value.game == null) {
+            return null
+        }
+        return _gameState.value.game!!.checkBoard()
+    }
+
+    /**
+     * Moves the game session in the provided direction.
+     *
+     * @param direction the direction of the move
+     * @return the move result and newly formed tiles
+     */
+    fun gameSessionMove(direction: Direction): Pair<List<MoveResult>, List<NewlyFormedTile>> {
+        if (_gameState.value.gameUIState != GameUIState.GAME_SESSION || _gameState.value.game == null) {
+            throw IllegalStateException("Game session not started.")
+        }
+
+        return _gameState.value.game!!.newMove(direction)
     }
 }

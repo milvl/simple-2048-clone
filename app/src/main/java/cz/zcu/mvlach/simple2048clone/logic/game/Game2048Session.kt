@@ -81,7 +81,6 @@ class Game2048Session(targetScore: Int?, board: Array<Array<Int>>?) {
     /**
      * Returns a board deep copy
      *
-     * @param board The board to copy
      * @return The board copy
      */
     private fun getGameCopy(): Game2048Session {
@@ -424,8 +423,10 @@ class Game2048Session(targetScore: Int?, board: Array<Array<Int>>?) {
 
     /**
      * Starts the game (adds first two tiles)
+     *
+     * @return List of newly formed tiles
      */
-    fun startGame() {
+    fun startGame(): NewlyFormedTile {
         var newTile: NewlyFormedTile? = null
         if (!isCustomGame)
             for (i in 0..1) {
@@ -435,6 +436,8 @@ class Game2048Session(targetScore: Int?, board: Array<Array<Int>>?) {
                 }
             }
         gameStarted = true
+
+        return newTile!!
     }
 
     /**
