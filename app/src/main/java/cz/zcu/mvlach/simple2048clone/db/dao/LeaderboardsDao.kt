@@ -16,7 +16,7 @@ interface LeaderboardDao {
     /**
      * Gets all leaderboard entries.
      */
-    @Query("SELECT * FROM LeaderboardEntry ORDER BY score DESC")
+    @Query("SELECT * FROM LeaderboardEntry ORDER BY score ASC")
     fun getLeaderboardEntries(): Flow<List<LeaderboardEntry>>
 
     /**
@@ -26,4 +26,10 @@ interface LeaderboardDao {
      */
     @Insert
     suspend fun insertLeaderboardEntry(entry: LeaderboardEntry)
+
+    /**
+     * Deletes all leaderboard entries.
+     */
+    @Query("DELETE FROM LeaderboardEntry")
+    suspend fun clearLeaderboards()
 }

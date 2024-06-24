@@ -1,6 +1,7 @@
 package cz.zcu.mvlach.simple2048clone.ui.screens
 
 import GameViewModel
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,11 +43,9 @@ import kotlin.math.sqrt
  * Main menu screen
  */
 @Composable
-fun MainMenu(viewModel: GameViewModel) {
+fun MainMenu(viewModel: GameViewModel, soundManager: SoundManager, vibrationManager: VibrationManager) {
     val context = LocalContext.current
     val localConf = LocalConfiguration.current
-    val vibrationManager = VibrationManager()
-    val soundManager = SoundManager()
 
     val buttonWidth = (minOf(localConf.screenWidthDp, localConf.screenHeightDp) / 2).dp
     val buttonHeight = (minOf(localConf.screenWidthDp, localConf.screenHeightDp) / 8).dp
@@ -81,15 +80,36 @@ fun MainMenu(viewModel: GameViewModel) {
             )
         )
 
+    // button click functions
+    val newGameFunction = {
+        soundManager.playTileMoveSound()
+        vibrationManager.triggerVibration()
+        viewModel.navigateTo(GameUIState.GAME_SESSION)
+    }
+    val settingsFunction = {
+        soundManager.playTileMoveSound()
+        vibrationManager.triggerVibration()
+        viewModel.navigateTo(GameUIState.SETTINGS)
+    }
+    val leaderboardsFunction = {
+        soundManager.playTileMoveSound()
+        vibrationManager.triggerVibration()
+        viewModel.navigateTo(GameUIState.LEADERBOARDS)
+    }
+
+    val debugFillLeaderboards = {
+        val targetScores = arrayOf(8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096)
+        for (x in targetScores.iterator()) {
+            for (i in 1..45)
+                viewModel.insertNewScore("Test", targetScores.random(), x)
+        }
+    }
+
     // title
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
-            .clickable {
-                soundManager.playSound(context)
-                vibrationManager.triggerVibration(context)
-            },
+            .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -109,6 +129,14 @@ fun MainMenu(viewModel: GameViewModel) {
                     )
                 )
                 .border(4.dp, DarkerPrimaryOrange, MaterialTheme.shapes.medium)
+                .clickable {
+                    soundManager.playGameWinSound()
+                    vibrationManager.triggerVibration()
+                    Toast
+                        .makeText(context, context.getString(R.string.easter_egg_text), Toast.LENGTH_SHORT)
+                        .show()
+                    debugFillLeaderboards()  //TODO REMOVE FOR PRODUCTION
+                }
         )
         {
             // text
@@ -144,7 +172,7 @@ fun MainMenu(viewModel: GameViewModel) {
         // new game button
         Spacer(Modifier.height(buttonSpace))
         Button(
-            onClick = { viewModel.navigateTo(GameUIState.GAME_SESSION) },
+            onClick = newGameFunction,
             modifier = buttonMod
         )
         {
@@ -157,7 +185,7 @@ fun MainMenu(viewModel: GameViewModel) {
         // settings button
         Spacer(modifier = Modifier.height(buttonSpace))
         Button(
-            onClick = { viewModel.navigateTo(GameUIState.SETTINGS) },
+            onClick = settingsFunction,
             modifier = buttonMod
         )
         {
@@ -170,7 +198,7 @@ fun MainMenu(viewModel: GameViewModel) {
         // leaderboards button
         Spacer(modifier = Modifier.height(buttonSpace))
         Button(
-            onClick = { viewModel.navigateTo(GameUIState.LEADERBOARDS) },
+            onClick = leaderboardsFunction,
             modifier = buttonMod
         )
         {

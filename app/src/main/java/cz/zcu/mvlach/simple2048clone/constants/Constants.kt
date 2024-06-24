@@ -5,7 +5,7 @@ package cz.zcu.mvlach.simple2048clone.constants
  */
 class Constants {
     companion object {
-        val ALLOWED_TARGET_SCORES = listOf(
+        val ALLOWED_TARGET_SCORES: Array<Int> = arrayOf(
             8,
             16,
             32,
@@ -23,8 +23,8 @@ class Constants {
             131072
         )
 
-        val SETTING_SOUND_DEFAULT = "true"
-        val SETTING_VIBRATION_DEFAULT = "true"
-        val SETTING_TARGET_SCORE_DEFAULT = "2048"
+        val SETTING_SOUND_DEFAULT: String = "true"
+        val SETTING_VIBRATION_DEFAULT: String = "true"
+        val SETTING_TARGET_SCORE_DEFAULT: String = "2048"
     }
 }

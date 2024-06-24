@@ -1,8 +1,10 @@
 package cz.zcu.mvlach.simple2048clone.ui.screens
 
 import GameViewModel
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -27,13 +29,18 @@ import cz.zcu.mvlach.simple2048clone.R
 import cz.zcu.mvlach.simple2048clone.ui.theme.DarkerBackgroundGray
 import cz.zcu.mvlach.simple2048clone.ui.theme.SettingsOptionOverlay
 import cz.zcu.mvlach.simple2048clone.ui.theme.SettingsOptionOverlaySecondary
+import cz.zcu.mvlach.simple2048clone.utils.SoundManager
+import cz.zcu.mvlach.simple2048clone.utils.VibrationManager
 
 /**
  * Settings screen
  * @return a composable representing the settings screen
  */
 @Composable
-fun Settings(viewModel: GameViewModel, allowedTargetScores: List<Int>) {
+fun Settings(viewModel: GameViewModel,
+             soundManager: SoundManager,
+             vibrationManager: VibrationManager,
+             allowedTargetScores: Array<Int>) {
     val context = LocalContext.current
     val localConf = LocalConfiguration.current
     val sidesPaddingToScreenWidthScale = 0.1f
@@ -48,7 +55,6 @@ fun Settings(viewModel: GameViewModel, allowedTargetScores: List<Int>) {
     val soundSetting = currentGameState.value.settingsState.isSoundEnabled
     val vibrationSetting = currentGameState.value.settingsState.isVibrationEnabled
     val targetScoreSetting = currentGameState.value.settingsState.targetScore
-
 
     Column(
         modifier = Modifier
@@ -83,6 +89,9 @@ fun Settings(viewModel: GameViewModel, allowedTargetScores: List<Int>) {
                     isChecked = soundSetting,
                     onCheckedChange = {
                         viewModel.saveSetting(context.getString(R.string.settings_db_label_sound), it.toString())
+                        soundManager.setAllowed(it)
+                        soundManager.playNavigationForwardSound()
+                        vibrationManager.triggerVibration()
                     },
                     background = SettingsOptionOverlay,
                     horizontalPadding = rowHorizontalPadding,
@@ -95,6 +104,9 @@ fun Settings(viewModel: GameViewModel, allowedTargetScores: List<Int>) {
                     isChecked = vibrationSetting,
                     onCheckedChange = {
                         viewModel.saveSetting(context.getString(R.string.settings_db_label_vibration), it.toString())
+                        vibrationManager.setAllowed(it)
+                        soundManager.playNavigationForwardSound()
+                        vibrationManager.triggerVibration()
                     },
                     background = SettingsOptionOverlay,
                     horizontalPadding = rowHorizontalPadding,
@@ -111,7 +123,14 @@ fun Settings(viewModel: GameViewModel, allowedTargetScores: List<Int>) {
                     background = SettingsOptionOverlay,
                     horizontalPadding = rowHorizontalPadding,
                     verticalMargin = rowVerticalGap,
-                    options = allowedTargetScores
+                    options = allowedTargetScores.asList()
+                )
+
+                SettingsLeaderboardsResetButton(
+                    context = context,
+                    viewModel = viewModel,
+                    soundManager = soundManager,
+                    vibrationManager = vibrationManager
                 )
             }
         }
@@ -240,4 +259,91 @@ private fun SettingsOptionPicker(
             .height(verticalMargin)
             .width(0.dp)
     )
+}
+
+/**
+ * Confirmation dialog for resetting the leaderboards
+ *
+ * @param context the context
+ * @param onConfirm the callback to be called when the user confirms the action
+ * @param onDismiss the callback to be called when the user dismisses the dialog
+ */
+@Composable
+fun ResetLeaderboardsConfirmationDialog(
+    context: Context,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = context.getString(R.string.settings_label_reset_leaderboards)) },
+        text = { Text(text = context.getString(R.string.settings_prompt_reset_leaderboards)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(
+                    text = context.getString(R.string.settings_prompt_reset_leaderboards_positive),
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = context.getString(R.string.settings_prompt_reset_leaderboards_negative)
+                )
+            }
+        }
+    )
+}
+
+/**
+ * Button to reset the leaderboards
+ *
+ * @param context the context
+ * @param viewModel the view model
+ * @param soundManager the sound manager
+ * @param vibrationManager the vibration manager
+ */
+@Composable
+private fun SettingsLeaderboardsResetButton(
+    context: Context,
+    viewModel: GameViewModel,
+    soundManager: SoundManager,
+    vibrationManager: VibrationManager
+) {
+    var showConfirmationDialog by remember { mutableStateOf(false) }
+    val buttonLabel = context.getString(R.string.settings_label_reset_leaderboards)
+    val buttonFontSize = MaterialTheme.typography.bodyLarge.fontSize
+    val buttonMod = Modifier
+        .clip(MaterialTheme.shapes.medium)
+        .background(DarkerBackgroundGray)
+        .background(SettingsOptionOverlaySecondary)
+
+    TextButton(
+        onClick = {
+            soundManager.playNavigationForwardSound()
+            vibrationManager.triggerVibration()
+            showConfirmationDialog = true
+        },
+        modifier = buttonMod
+    ) {
+        Text(
+            text = buttonLabel,
+            style = MaterialTheme.typography.bodyLarge.copy(fontSize = buttonFontSize),
+            color = MaterialTheme.colorScheme.tertiary
+        )
+    }
+
+    if (showConfirmationDialog) {
+        ResetLeaderboardsConfirmationDialog(
+            context = context,
+            onConfirm = {
+                viewModel.resetLeaderboards()
+                showConfirmationDialog = false
+            },
+            onDismiss = {
+                showConfirmationDialog = false
+            }
+        )
+    }
 }

@@ -3,6 +3,7 @@ import androidx.lifecycle.viewModelScope
 import cz.zcu.mvlach.simple2048clone.constants.Constants
 import cz.zcu.mvlach.simple2048clone.db.AppDatabase
 import cz.zcu.mvlach.simple2048clone.constants.DBSettingsLabels
+import cz.zcu.mvlach.simple2048clone.db.entities.LeaderboardEntry
 import cz.zcu.mvlach.simple2048clone.db.entities.Setting
 import cz.zcu.mvlach.simple2048clone.state.GameState
 import cz.zcu.mvlach.simple2048clone.state.GameUIState
@@ -31,27 +32,6 @@ class GameViewModel(private val db: AppDatabase, private val dbSettingsLabels: D
     }
 
     /**
-     * Saves a setting to the database.
-     *
-     * @param settingName the name of the setting
-     * @param settingValue the value of the setting
-     */
-    fun saveSetting(settingName: String, settingValue: String) {
-        viewModelScope.launch {
-            db.settingsDao().saveSetting(Setting(settingName, settingValue))
-        }
-
-        // update the current state to trigger recomposition if needed
-        val newSettingsState = _gameState.value.settingsState.copy()
-        when (settingName) {
-            dbSettingsLabels.sound -> newSettingsState.isSoundEnabled = settingValue.toBoolean()
-            dbSettingsLabels.vibration -> newSettingsState.isVibrationEnabled = settingValue.toBoolean()
-            dbSettingsLabels.targetScore -> newSettingsState.targetScore = settingValue.toInt()
-        }
-        _gameState.value = _gameState.value.copy(settingsState = newSettingsState)
-    }
-
-    /**
      * Updates the current game state.
      */
     private fun loadSettings() {
@@ -76,8 +56,33 @@ class GameViewModel(private val db: AppDatabase, private val dbSettingsLabels: D
             _gameState.value.settingsState.isSoundEnabled = soundEnabled.toBoolean()
             _gameState.value.settingsState.isVibrationEnabled = vibrationEnabled.toBoolean()
             _gameState.value.settingsState.targetScore = targetScore.toInt()
+
+            if (_gameState.value.leaderboardsSelectedTargetScore == null) {
+                _gameState.value.leaderboardsSelectedTargetScore = targetScore.toInt()
+            }
         }
 
+    }
+
+    /**
+     * Saves a setting to the database.
+     *
+     * @param settingName the name of the setting
+     * @param settingValue the value of the setting
+     */
+    fun saveSetting(settingName: String, settingValue: String) {
+        viewModelScope.launch {
+            db.settingsDao().saveSetting(Setting(settingName, settingValue))
+        }
+
+        // update the current state to trigger recomposition if needed
+        val newSettingsState = _gameState.value.settingsState.copy()
+        when (settingName) {
+            dbSettingsLabels.sound -> newSettingsState.isSoundEnabled = settingValue.toBoolean()
+            dbSettingsLabels.vibration -> newSettingsState.isVibrationEnabled = settingValue.toBoolean()
+            dbSettingsLabels.targetScore -> newSettingsState.targetScore = settingValue.toInt()
+        }
+        _gameState.value = _gameState.value.copy(settingsState = newSettingsState)
     }
 
     /**
@@ -107,5 +112,44 @@ class GameViewModel(private val db: AppDatabase, private val dbSettingsLabels: D
             GameUIState.LEADERBOARDS -> navigateTo(GameUIState.MAIN_MENU)
             else -> {}  // or finish the activity
         }
+    }
+
+    /**
+     * Updates the current score.
+     *
+     * @param score the new score
+     */
+    fun insertNewScore(playerName: String, score: Int, targetScore: Int) {
+        viewModelScope.launch {
+            val newEntry = LeaderboardEntry(playerName = playerName, score = score, targetScore = targetScore)
+            db.leaderboardDao().insertLeaderboardEntry(newEntry)
+        }
+    }
+
+    /**
+     * Resets the leaderboards.
+     */
+    fun resetLeaderboards() {
+        viewModelScope.launch {
+            db.leaderboardDao().clearLeaderboards()
+        }
+    }
+
+    /**
+     * Gets the leaderboard entries.
+     *
+     * @return the leaderboard entries
+     */
+    fun getLeaderboardEntries(): Flow<List<LeaderboardEntry>> {
+        return db.leaderboardDao().getLeaderboardEntries()
+    }
+
+    /**
+     * Sets the target score for the leaderboards screen.
+     *
+     * @param score the target score
+     */
+    fun setLeaderboardsScreenSelectedTargetScore(score: Int) {
+        _gameState.value = _gameState.value.copy(leaderboardsSelectedTargetScore = score)
     }
 }

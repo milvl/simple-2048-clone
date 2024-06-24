@@ -14,5 +14,6 @@ data class GameState(
     var gameUIState : GameUIState = GameUIState.MAIN_MENU,
     val settingsState : SettingsState = SettingsState(),
     var game : Game2048Session? = null,
-    var score : Int? = null
+    var score : Int? = null,
+    var leaderboardsSelectedTargetScore: Int? = null
 )

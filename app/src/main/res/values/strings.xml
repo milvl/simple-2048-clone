@@ -12,6 +12,32 @@
     <string name="settings_label_switch_sound">Sound</string>
     <string name="settings_label_switch_vibration">Vibration</string>
     <string name="settings_label_target_score">Target Score</string>
+    <string name="settings_label_reset_leaderboards">Reset Leaderboards</string>
+    <string name="settings_prompt_reset_leaderboards">Are you sure you want to reset all the leaderboards? This action cannot be undone.</string>
+    <string name="settings_prompt_reset_leaderboards_positive">Delete</string>
+    <string name="settings_prompt_reset_leaderboards_negative">Cancel</string>
+
+    <!-- Leaderboards -->
+    <string name="leaderboards_title">Leaderboards</string>
+    <string name="leaderboards_label_choose_target_score">Target Score: </string>
+
+    <!-- Game Session -->
+    <string name="game_session_label_score">Score: </string>
+    <string name="game_session_label_best_score">Best Score: </string>
+    <string name="game_session_label_restart">Restart</string>
+    <string name="game_session_prompt_restart">Are you sure you want to restart the game?</string>
+    <string name="game_session_prompt_restart_positive">Yes</string>
+    <string name="game_session_prompt_restart_negative">No</string>
+
+    <!-- Game End -->
+    <string name="game_end_loose_title">Game Over</string>
+    <string name="game_end_label_score">Score: </string>
+    <string name="game_end_loose_prompt_new_game">New Game?</string>
+    <string name="game_end_prompt_new_game_positive">Yes</string>
+    <string name="game_end_prompt_new_game_negative">No</string>
+    <string name="game_end_win_title">You Win!</string>
+    <string name="game_end_prompt_win">Enter your name: </string>
+    <string name="game_end_prompt_win_positive">Submit</string>
 
     <!-- Database -->
     <string name="database_name">simple2048clone-db</string>
@@ -20,4 +46,7 @@
     <string name="settings_db_label_sound">sound</string>
     <string name="settings_db_label_vibration">vibration</string>
     <string name="settings_db_label_target_score">target_score</string>
+
+    <!-- Easter Egg -->
+    <string name="easter_egg_text">Thank you for trying out my game!</string>
 </resources>
