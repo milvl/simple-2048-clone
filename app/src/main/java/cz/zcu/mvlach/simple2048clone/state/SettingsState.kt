@@ -8,7 +8,7 @@ package cz.zcu.mvlach.simple2048clone.state
  * @param targetScore the target score for the game
  */
 data class SettingsState(
-    var isSoundEnabled: Boolean = true,
-    var isVibrationEnabled: Boolean = true,
+    var isSoundEnabled: Boolean = false,
+    var isVibrationEnabled: Boolean = false,
     var targetScore: Int = 2048
 )

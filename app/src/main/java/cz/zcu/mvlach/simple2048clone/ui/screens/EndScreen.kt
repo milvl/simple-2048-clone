@@ -75,10 +75,7 @@ fun EndScreen(
                 value = name.value,
                 onValueChange = { value: String ->
                     val entered = value.trim()
-                    if (entered.isEmpty()) {
-                        name.value = context.getString(R.string.game_end_dummy_name)
-                    }
-                    else if (entered.length <= 10) {
+                    if (entered.length <= 10) {
                         name.value = entered
                     }
                     else {
@@ -91,6 +88,9 @@ fun EndScreen(
 
         Button(
             onClick = {
+                if (name.value.isEmpty()) {
+                    name.value = context.getString(R.string.game_end_dummy_name)
+                }
                 viewModel.insertNewScore(name.value, gameState.scoreState.score, gameState.settingsState.targetScore)
                 soundManager.playNavigationForwardSound()
                 vibrationManager.triggerVibration()

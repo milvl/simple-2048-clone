@@ -61,9 +61,12 @@ class GameViewModel(private val db: AppDatabase, private val dbSettingsLabels: D
                 targetScore = Constants.SETTING_TARGET_SCORE_DEFAULT
                 saveSetting(dbSettingsLabels.targetScore, targetScore)
             }
-            _gameState.value.settingsState.isSoundEnabled = soundEnabled.toBoolean()
-            _gameState.value.settingsState.isVibrationEnabled = vibrationEnabled.toBoolean()
-            _gameState.value.settingsState.targetScore = targetScore.toInt()
+
+            val settingsState = _gameState.value.settingsState.copy()
+            settingsState.isSoundEnabled = soundEnabled.toBoolean()
+            settingsState.isVibrationEnabled = vibrationEnabled.toBoolean()
+            settingsState.targetScore = targetScore.toInt()
+            _gameState.value = _gameState.value.copy(settingsState = settingsState)
 
             if (_gameState.value.leaderboardsSelectedTargetScore == null) {
                 _gameState.value.leaderboardsSelectedTargetScore = targetScore.toInt()

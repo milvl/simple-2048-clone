@@ -9,7 +9,7 @@ class VibrationManager(
 )
 {
     companion object {
-        private const val VIBRATION_DURATION = 500L
+        private const val VIBRATION_DURATION = 100L
 
         /**
          * Triggers a vibration effect

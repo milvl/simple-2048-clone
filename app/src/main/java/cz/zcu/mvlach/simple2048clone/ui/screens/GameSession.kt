@@ -83,11 +83,9 @@ fun GameSession(
     vibrationManager: VibrationManager,
     )
 {
-    val newTiles: MutableList<NewlyFormedTile> = mutableListOf()
-    val moveResults: MutableList<MoveResult> = mutableListOf()
 
     if (viewModel.checkGameSession() == null) {
-        newTiles.add(viewModel.startGameSession())
+        viewModel.startGameSession()
         viewModel.setScore(0)
     }
 

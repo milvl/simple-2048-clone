@@ -38,6 +38,6 @@ interface LeaderboardDao {
      *
      * @param targetScore the target score
      */
-    @Query("SELECT MAX(score) FROM LeaderboardEntry WHERE targetScore = :targetScore")
+    @Query("SELECT MIN(score) FROM LeaderboardEntry WHERE targetScore = :targetScore")
     fun getBestScore(targetScore: Int): Flow<Int>
 }
