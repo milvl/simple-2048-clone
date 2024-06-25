@@ -1,6 +1,6 @@
 package cz.zcu.mvlach.simple2048clone.ui.screens
 
-import GameViewModel
+import cz.zcu.mvlach.simple2048clone.viewmodel.GameViewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -151,79 +151,3 @@ fun Leaderboards(
         }
     }
 }
-
-
-//
-//import GameViewModel
-//import androidx.compose.foundation.background
-//import androidx.compose.foundation.layout.Arrangement
-//import androidx.compose.foundation.layout.Column
-//import androidx.compose.foundation.layout.Row
-//import androidx.compose.foundation.layout.fillMaxSize
-//import androidx.compose.foundation.layout.padding
-//import androidx.compose.material3.MaterialTheme
-//import androidx.compose.material3.Text
-//import androidx.compose.runtime.Composable
-//import androidx.compose.ui.Alignment
-//import androidx.compose.ui.Modifier
-//import androidx.compose.ui.platform.LocalConfiguration
-//import androidx.compose.ui.platform.LocalContext
-//import androidx.compose.ui.unit.Dp
-//import androidx.compose.ui.unit.dp
-//import androidx.lifecycle.compose.collectAsStateWithLifecycle
-//import cz.zcu.mvlach.simple2048clone.R
-//import cz.zcu.mvlach.simple2048clone.ui.theme.DarkerBackgroundGray
-//import cz.zcu.mvlach.simple2048clone.utils.SoundManager
-//import cz.zcu.mvlach.simple2048clone.utils.VibrationManager
-//
-//@Composable
-//fun Leaderboards(viewModel: GameViewModel,
-//                 soundManager: SoundManager,
-//                 vibrationManager: VibrationManager,
-//                 allowedTargetScores: Array<Int>)
-//{
-//    val context = LocalContext.current
-//    val localConf = LocalConfiguration.current
-//
-//    // collecting settings values directly within the composable
-//    val currentGameState = viewModel.gameState.collectAsStateWithLifecycle()
-//    val paddingToScreenWidthScale = 0.1f
-//    val titleTopPadding: Dp = (localConf.screenWidthDp * paddingToScreenWidthScale).dp / 2
-//
-//    Column (
-//        modifier = Modifier
-//            .fillMaxSize()
-//            .background(DarkerBackgroundGray),
-//        verticalArrangement = Arrangement.Top
-//    )
-//    {
-//        Row (
-//            modifier = Modifier
-//                .padding(top = titleTopPadding)
-//                .align(Alignment.CenterHorizontally)
-//        )
-//        {
-//            // title
-//            Text(
-//                text = context.getString(R.string.leaderboards_title),
-//                style = MaterialTheme.typography.headlineLarge,
-//            )
-//        }
-//
-//        // config bar
-//        Row (
-//            modifier = Modifier
-//                .padding(top = titleTopPadding)
-//                .align(Alignment.CenterHorizontally)
-//        )
-//        {
-//            // config button
-//            Text(
-//                text = context.getString(R.string.leaderboards_label_choose_target_score),
-//                style = MaterialTheme.typography.bodyMedium,
-//            )
-//        }
-//
-//
-//    }
-//}

@@ -83,6 +83,9 @@ class MainActivity : ComponentActivity() {
             soundManager.playNavigationBackSound()
             vibrationManager.triggerVibration()
             viewModel.navigateBack()
+            if (viewModel.shouldExit()) {
+                finish()
+            }
         })
 
         when (gameState.gameUIState) {
@@ -95,7 +98,7 @@ class MainActivity : ComponentActivity() {
             }
 
             GameUIState.END_SCREEN -> {
-                EndScreen()
+                EndScreen(viewModel, soundManager, vibrationManager)
             }
 
             GameUIState.SETTINGS -> {

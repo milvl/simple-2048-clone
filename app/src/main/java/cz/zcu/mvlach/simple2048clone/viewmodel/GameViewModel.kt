@@ -1,5 +1,6 @@
 package cz.zcu.mvlach.simple2048clone.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cz.zcu.mvlach.simple2048clone.constants.Constants
@@ -7,8 +8,8 @@ import cz.zcu.mvlach.simple2048clone.db.AppDatabase
 import cz.zcu.mvlach.simple2048clone.constants.DBSettingsLabels
 import cz.zcu.mvlach.simple2048clone.db.entities.LeaderboardEntry
 import cz.zcu.mvlach.simple2048clone.db.entities.Setting
-import cz.zcu.mvlach.simple2048clone.logic.game.Direction
-import cz.zcu.mvlach.simple2048clone.logic.game.Game2048Session
+import cz.zcu.mvlach.simple2048clone.game.logic.Direction
+import cz.zcu.mvlach.simple2048clone.game.logic.Game2048Session
 import cz.zcu.mvlach.simple2048clone.state.GameState
 import cz.zcu.mvlach.simple2048clone.state.GameUIState
 import kotlinx.coroutines.flow.Flow
@@ -16,9 +17,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
-import cz.zcu.mvlach.simple2048clone.logic.game.Game2048Session.NewlyFormedTile
-import cz.zcu.mvlach.simple2048clone.logic.game.Game2048Session.MoveResult
-import cz.zcu.mvlach.simple2048clone.logic.game.GameSessionState
+import cz.zcu.mvlach.simple2048clone.game.logic.Game2048Session.NewlyFormedTile
+import cz.zcu.mvlach.simple2048clone.game.logic.Game2048Session.MoveResult
+import cz.zcu.mvlach.simple2048clone.game.logic.GameSessionState
 
 /**
  * ViewModel for the game.
@@ -28,7 +29,7 @@ import cz.zcu.mvlach.simple2048clone.logic.game.GameSessionState
  * @param db the database
  */
 class GameViewModel(private val db: AppDatabase, private val dbSettingsLabels: DBSettingsLabels) : ViewModel() {
-    private val _gameState = MutableStateFlow(GameState())
+    private val _gameState: MutableStateFlow<GameState> = MutableStateFlow(GameState())
     val gameState: StateFlow<GameState> = _gameState
 
     /**
@@ -66,6 +67,12 @@ class GameViewModel(private val db: AppDatabase, private val dbSettingsLabels: D
 
             if (_gameState.value.leaderboardsSelectedTargetScore == null) {
                 _gameState.value.leaderboardsSelectedTargetScore = targetScore.toInt()
+            }
+
+            // get best score
+            val bestScore = db.leaderboardDao().getBestScore(targetScore.toInt()).firstOrNull()
+            if (bestScore != null) {
+                _gameState.value.scoreState = _gameState.value.scoreState.copy(bestScore = bestScore)
             }
         }
 
@@ -114,11 +121,21 @@ class GameViewModel(private val db: AppDatabase, private val dbSettingsLabels: D
      */
     fun navigateBack() {
         when (_gameState.value.gameUIState) {
-            GameUIState.GAME_SESSION -> navigateTo(GameUIState.MAIN_MENU)
+            // end the activity
+            GameUIState.MAIN_MENU -> { _gameState.value.activityEndState = _gameState.value.activityEndState.copy(exit = true)}
             GameUIState.SETTINGS -> navigateTo(GameUIState.MAIN_MENU)
             GameUIState.LEADERBOARDS -> navigateTo(GameUIState.MAIN_MENU)
             else -> {}  // or finish the activity
         }
+    }
+
+    /**
+     * Checks if the activity should exit.
+     *
+     * @return true if the activity should exit, false otherwise
+     */
+    fun shouldExit(): Boolean {
+        return _gameState.value.activityEndState.exit
     }
 
     /**
@@ -165,7 +182,7 @@ class GameViewModel(private val db: AppDatabase, private val dbSettingsLabels: D
      */
     fun startGameSession(): NewlyFormedTile {
         _gameState.value = _gameState.value.copy(game = Game2048Session(_gameState.value.settingsState.targetScore, null))
-        return _gameState.value.game!!.startGame()
+        return _gameState.value.game!!.startGame()!!
     }
 
     /**
@@ -194,6 +211,41 @@ class GameViewModel(private val db: AppDatabase, private val dbSettingsLabels: D
             throw IllegalStateException("Game session not started.")
         }
 
-        return _gameState.value.game!!.newMove(direction)
+        val stateCopy = _gameState.value.copy()
+        stateCopy.game = stateCopy.game!!.getGameCopy()
+        val res = stateCopy.game!!.newMove(direction)
+//        Log.d("GameViewModel", stateCopy.game!!.debugPrintBoard())
+        _gameState.value = stateCopy
+        return res
+    }
+
+    /**
+     * Sets the score.
+     *
+     * @param score the new score
+     */
+    fun setScore(score: Int) {
+        _gameState.value.scoreState = _gameState.value.scoreState.copy(score = score)
+    }
+
+    /**
+     * Restarts the game session.
+     */
+    fun restartGameSession() {
+        _gameState.value = _gameState.value.copy(
+            game = Game2048Session(_gameState.value.settingsState.targetScore, null),
+            scoreState = _gameState.value.scoreState.copy(score = 0)
+        )
+        _gameState.value.game!!.startGame()
+    }
+
+    /**
+     * Leaves the game session.
+     */
+    fun scrapGameSession() {
+        _gameState.value = _gameState.value.copy(
+            game = null,
+            scoreState = _gameState.value.scoreState.copy(score = 0)
+        )
     }
 }

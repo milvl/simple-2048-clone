@@ -44,6 +44,11 @@ class SoundManager(
         }
     }
 
+    /**
+     * Plays a sound effect
+     *
+     * @param resourcesId the id of the sound effect
+     */
     private fun playSound(resourcesId: Int) {
         if (isAllowed) {
             playSoundWithContext(context, resourcesId)

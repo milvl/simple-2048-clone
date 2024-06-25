@@ -1,6 +1,5 @@
 package cz.zcu.mvlach.simple2048clone.viewmodel
 
-import GameViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import cz.zcu.mvlach.simple2048clone.db.AppDatabase

@@ -1,6 +1,6 @@
 package cz.zcu.mvlach.simple2048clone.ui.screens
 
-import GameViewModel
+import cz.zcu.mvlach.simple2048clone.viewmodel.GameViewModel
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -12,6 +12,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,7 +25,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.zcu.mvlach.simple2048clone.R
 import cz.zcu.mvlach.simple2048clone.ui.theme.DarkerBackgroundGray
 import cz.zcu.mvlach.simple2048clone.ui.theme.SettingsOptionOverlay
@@ -51,7 +51,7 @@ fun Settings(viewModel: GameViewModel,
     val rowVerticalGap: Dp = (localConf.screenHeightDp * gapToScreenHeightScale).dp
 
     // collecting settings values directly within the composable
-    val currentGameState = viewModel.gameState.collectAsStateWithLifecycle()
+    val currentGameState = viewModel.gameState.collectAsState()
     val soundSetting = currentGameState.value.settingsState.isSoundEnabled
     val vibrationSetting = currentGameState.value.settingsState.isVibrationEnabled
     val targetScoreSetting = currentGameState.value.settingsState.targetScore

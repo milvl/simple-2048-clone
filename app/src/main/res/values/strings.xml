@@ -22,22 +22,22 @@
     <string name="leaderboards_label_choose_target_score">Target Score: </string>
 
     <!-- Game Session -->
-    <string name="game_session_label_score">Score: </string>
-    <string name="game_session_label_best_score">Best Score: </string>
+<!--    <string name="game_session_label_score">Score: </string>-->
+<!--    <string name="game_session_label_best_score">Best Score: </string>-->
     <string name="game_session_label_restart">Restart</string>
     <string name="game_session_prompt_restart">Are you sure you want to restart the game?</string>
-    <string name="game_session_prompt_restart_positive">Yes</string>
-    <string name="game_session_prompt_restart_negative">No</string>
+    <string name="game_session_prompt_positive">Yes</string>
+    <string name="game_session_prompt_negative">No</string>
+    <string name="game_session_label_leave">Leave?</string>
+    <string name="game_session_prompt_leave">Are you sure you want to leave the game?</string>
+    <string name="game_session_prompt_lost">Game Over. Do you want to try again?</string>
 
     <!-- Game End -->
-    <string name="game_end_loose_title">Game Over</string>
     <string name="game_end_label_score">Score: </string>
-    <string name="game_end_loose_prompt_new_game">New Game?</string>
-    <string name="game_end_prompt_new_game_positive">Yes</string>
-    <string name="game_end_prompt_new_game_negative">No</string>
     <string name="game_end_win_title">You Win!</string>
     <string name="game_end_prompt_win">Enter your name: </string>
     <string name="game_end_prompt_win_positive">Submit</string>
+    <string name="game_end_dummy_name">Player</string>
 
     <!-- Database -->
     <string name="database_name">simple2048clone-db</string>

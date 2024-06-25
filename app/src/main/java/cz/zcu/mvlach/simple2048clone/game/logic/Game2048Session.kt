@@ -1,4 +1,4 @@
-package cz.zcu.mvlach.simple2048clone.logic.game
+package cz.zcu.mvlach.simple2048clone.game.logic
 
 import java.lang.Exception
 import kotlin.math.ln
@@ -83,7 +83,7 @@ class Game2048Session(targetScore: Int?, board: Array<Array<Int>>?) {
      *
      * @return The board copy
      */
-    private fun getGameCopy(): Game2048Session {
+    fun getGameCopy(): Game2048Session {
         val boardCopy: Array<Array<Int>> = Array(gameBoard.size) { Array(gameBoard[0].size) { 0 } }
         for (i in gameBoard.indices) {
             for (j in gameBoard[0].indices) {
@@ -426,7 +426,7 @@ class Game2048Session(targetScore: Int?, board: Array<Array<Int>>?) {
      *
      * @return List of newly formed tiles
      */
-    fun startGame(): NewlyFormedTile {
+    fun startGame(): NewlyFormedTile? {
         var newTile: NewlyFormedTile? = null
         if (!isCustomGame)
             for (i in 0..1) {
@@ -437,7 +437,16 @@ class Game2048Session(targetScore: Int?, board: Array<Array<Int>>?) {
             }
         gameStarted = true
 
-        return newTile!!
+        return newTile
+    }
+
+    /**
+     * Returns the game board.
+     *
+     * @return The game board
+     */
+    fun getGameBoard(): Array<Array<Int>> {
+        return gameBoard
     }
 
     /**

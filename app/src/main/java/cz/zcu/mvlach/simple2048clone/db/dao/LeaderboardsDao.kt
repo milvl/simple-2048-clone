@@ -32,4 +32,12 @@ interface LeaderboardDao {
      */
     @Query("DELETE FROM LeaderboardEntry")
     suspend fun clearLeaderboards()
+
+    /**
+     * Gets the best score for the target score.
+     *
+     * @param targetScore the target score
+     */
+    @Query("SELECT MAX(score) FROM LeaderboardEntry WHERE targetScore = :targetScore")
+    fun getBestScore(targetScore: Int): Flow<Int>
 }
