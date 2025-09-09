@@ -1,269 +1,269 @@
-# Semestrální práce z předmětu KIV/MBKZ - Jednoduchý klon hry 2048
+# Simple Android 2048 Game Clone
 
-> Autor: Milan Vlachovký
+> Author: Milan Vlachovký
 
-## Obsah
+## Contents
 
-- [1. Úvod](#1-úvod)
-- [2. Popis hry](#2-popis-hry)
-- [3. Architektura systému](#3-architektura-systému)
-- [4. Návod na zprovoznění](#4-návod-na-zprovoznění)
-- [5. Struktura projektu](#5-struktura-projektu)
-- [6. Pohledy uživatelského rozhraní](#6-pohledy-uživatelského-rozhraní)
-- [7. Testování](#7-testování)
-- [8. Algoritmické a implementační detaily](#8-algoritmické-a-implementační-detaily)
-- [9. Závěr](#9-závěr)
+- [1. Introduction](#1-introduction)
+- [2. Game Description](#2-game-description)
+- [3. System Architecture](#3-system-architecture)
+- [4. Setup Guide](#4-setup-guide)
+- [5. Project Structure](#5-project-structure)
+- [6. User Interface Views](#6-user-interface-views)
+- [7. Testing](#7-testing)
+- [8. Algorithmic and Implementation Details](#8-algorithmic-and-implementation-details)
+- [9. Conclusion](#9-conclusion)
 
-## 1. Úvod
+## 1. Introduction
 
-Cílem tohoto projektu bylo vytvořit jednoduchý klon hry *&bdquo;2048&ldquo;*. Hra je napsána v jazyce Kotlin a je určena pro běh na platformě Android. Hra je vytvořena tak, aby se pohodlně ovládala v souladu s dnešními standardy pro mobilní hry. Hra je pojata minimalisticky, neboť i původní hra *&bdquo;2048&ldquo;* je velmi jednoduchá a minimalistická. Hra obsahuje i žebříček nejlepších hráču, takže je vhodná pro skupinovou kompetici hráců. Hra je určena pro všechny věkové kategorie a je vhodná pro všechny, kteří mají rádi logické hry. Název projektu je *&bdquo;Simple2048Clone&ldquo;*
+The goal of this project was to create a simple clone of the game “2048”. The game was developed as a university project, written in Kotlin, and intended to run on the Android platform. It is designed for comfortable control in line with today's standards for mobile games. The approach is minimalist, as the original "2048" is also very simple and minimalist. The game also includes a leaderboard of top players, making it suitable for group competition. It is intended for all age groups and for anyone who enjoys logic games. The project is named "Simple2048Clone".
 
-## 2. Popis hry
+## 2. Game Description
 
-Cílem hry je posouvat číselné dlaždice na čtvercové mřížce o rozměru 4x4 tak, aby se spojily dlaždice se stejnými čísly a vytvořily jednu dlaždici s dvojnásobným číslem. Hráč může posouvat dlaždice ve čtyřech směrech: nahoru, dolů, doleva a doprava. Každým tahem se na náhodné prázdné místo v mřížce přidá nová dlaždice s hodnotou 2 nebo 4.
+The objective is to slide numbered tiles on a 4x4 square grid so that tiles with the same numbers merge, forming a single tile with double the number. The player can move tiles in four directions: up, down, left, and right. With each move, a new tile with a value of 2 or 4 is added at a random empty position on the grid.
 
-### Hlavní pravidla hry
+### Main Game Rules
 
-- Sloučení dlaždic:
-  - Když se dvě stejná čísla dotknou, spojí se do jedné dlaždice, která má hodnotu součtu obou čísel.
-  - > Oproti standardní variantě hry *&bdquo;2048&ldquo;* je v této hře možné sloučit i více než dvě dlaždice najednou (např. řádek 2, 2, 2, 2 -> 8 v jednom tahu).
-- Generování nových dlaždic:
-  - Po každém platném tahu se na náhodném prázdném místě na hrací ploše objeví nová dlaždice s hodnotou 2 nebo 4.<br><br><br>
-- Neúspěšný konec hry:
-  - Hra končí, když není možné provést žádný tah, což znamená, že žádné dvě vedle sebe ležící dlaždice nemají stejné číslo a neexistuje žádné prázdné místo na hrací ploše.
-- Výhra:
-  - Hráč vyhrává, když se na hrací ploše objeví dlaždice s hodnotou, kterou si hráč zvolil před začátkem hry. Výchozí hodnota je 2048.
-  - Čím menší počet tahů hráč potřebuje k dosažení výherní hodnoty (čím menší nahraje skóre), tím lepší je jeho umístění v žebříčku nejlepších hráčů.
+- Merging tiles:
+  - When two identical numbers touch, they merge into one tile whose value is the sum of both numbers.
+  - > Compared to the standard variant of "2048", this game allows merging more than two tiles at once (e.g., a row 2, 2, 2, 2 -> 8 in a single move).
+- Generating new tiles:
+  - After each valid move, a new tile with a value of 2 or 4 appears at a random empty spot on the board.<br><br><br>
+- Game over:
+  - The game ends when no move is possible, meaning no two adjacent tiles have the same number and there are no empty cells on the board.
+- Victory:
+  - The player wins when a tile with the value chosen before the game starts appears on the board. The default value is 2048.
+  - The fewer moves the player needs to reach the target value (i.e., the lower the score), the better their placement in the leaderboard.
 
-### Ovládání hry
+### Controls
 
-Hra je ovládána pomocí gest na dotykové obrazovce. Hráč může posouvat dlaždice ve čtyřech směrech: nahoru, dolů, doleva a doprava. Hra je optimalizována pro ovládání na mobilních zařízeních s dotykovou obrazovkou. Ostatní interakce je řízena pomocí tlačítek na obrazovce, dialogových oken a základních navigačních prvků systému Android.
+The game is controlled with gestures on a touchscreen. The player can slide tiles in four directions: up, down, left, and right. The game is optimized for mobile touch devices. Other interactions are handled using on-screen buttons, dialog windows, and basic Android navigation elements.
 
-## 3. Architektura systému
+## 3. System Architecture
 
-Aplikace Simple2048Clone se snaží držet architektury MVVM (Model-View-ViewModel), která je ideální pro vývoj aplikací na platformě Android, jelikož podporuje oddělení logiky uživatelského rozhraní od byznys logiky a usnadňuje testování. Většina aplikace byla navržena pomocí [Jetpack Compose](https://developer.android.com/develop/ui/compose), což je moderní nástroj pro deklarativní vytváření uživatelského rozhraní na platformě Android. V duchu Jetpack Compose je aplikace navržena tak, aby byla co nejjednodušší a nejčitelnější. Proto si aplikace vystačí s pouze jednou aktivitou, kdy všechny pohledy jsou vytvářeny pomocí Compose objektů a zobrazovány na základě stavu aplikace. Pro aplikaci tak malého rozsahu je toto řešení dostačující. Díky tomu si aplikace zachovává poslední pohled a stav hry i po změně orientace obrazovky, či minimalizaci aplikace. Při ukončení aplikace se stav hry neukládá a aplikace vždy spustí hlavní menu. Všechna uživatelská nastavení a skóre jsou ukládány do lokální databáze Room Database, která je součástí Android Jetpack, takže je zajištěno, že data jsou trvale uložena i po ukončení aplikace.
+The Simple2048Clone application follows the MVVM (Model–View–ViewModel) architecture, which is ideal for Android development because it separates UI logic from business logic and facilitates testing. Most of the app was designed using [Jetpack Compose](https://developer.android.com/develop/ui/compose), a modern tool for declarative UI on Android. In the spirit of Jetpack Compose, the app aims to be as simple and readable as possible. Therefore, the app uses only a single Activity; all views are created with Compose objects and displayed based on application state. For an app of this small scope, this approach is sufficient. As a result, the app preserves the last view and game state even after screen rotation or minimizing the app. When the app is closed, the game state is not saved and the app always starts at the main menu. All user settings and scores are stored in a local Room Database component of Android Jetpack, ensuring data persists even after the app is closed.
 
-### Hlavní komponenty architektury
+### Main Architecture Components
 
 #### Model
 
-V této vrstvě jsou definovány datové struktury a třídy, které představují herní logiku a stav. Model zahrnuje třídy pro logickou reprezentaci herní desky, dlaždic a herního stavu. Dále obsahuje logiku pro manipulaci s dlaždicemi a kontrolu pravidel hry.
+This layer defines the data structures and classes that represent the game logic and state. It includes classes for the logical representation of the board, tiles, and game state, as well as the logic for manipulating tiles and checking the game rules.
 
 #### View
 
-Uživatelské rozhraní aplikace, které je vytvořeno pomocí [Android Jetpack Compose](https://developer.android.com/develop/ui/compose) a [Material3](https://m3.material.io/develop/android/jetpack-compose). Uživatelské rozhraní zobrazuje hlavní menu, nastavení, žebříček nejlepších hráčů, herní mřížku, skóre a další vizuální prvky.
+The app's user interface, created using [Android Jetpack Compose](https://developer.android.com/develop/ui/compose) and [Material3](https://m3.material.io/develop/android/jetpack-compose). The UI displays the main menu, settings, leaderboards, the game grid, scores, and other visual elements.
 
 #### ViewModel
 
-Vrstva, která slouží jako most mezi Modelem a View. ViewModel obsahuje veškerou byznys logiku potřebnou pro UI a zajišťuje, že stav UI je konzistentní i přes změny konfigurace, jako jsou otáčení obrazovky. ViewModel také zpracovává uživatelské vstupy a aktualizuje Model.
+The layer bridging Model and View. The ViewModel contains all business logic needed for the UI and ensures the UI state remains consistent across configuration changes, such as screen rotations. It also processes user input and updates the Model.
 
-### Technologie a knihovny
+### Technologies and Libraries
 
 - [Kotlin](https://kotlinlang.org/)
-  - Jazyk Kotlin je použit pro celou aplikaci díky své moderní syntaxi a podpoře pro Android.
+  - Used for the entire application due to its modern syntax and Android support.
 - [Android Jetpack Compose](https://developer.android.com/develop/ui/compose)
-  - Pro vytváření a správu uživatelského rozhraní.
+  - For building and managing the user interface.
 - [Room Database](https://developer.android.com/jetpack/androidx/releases/room)
-  - Pro ukládání informací o skórech a nastaveních hry.
+  - For storing information about scores and game settings.
 - [Flow State](https://developer.android.com/codelabs/basic-android-kotlin-compose-viewmodel-and-state)
-  - Správa stavů různých prvků hry pro reaktivní aktualizace UI v reakci na změny dat.
+  - State management of various game elements for reactive UI updates in response to data changes.
 
-### Komunikace mezi komponentami
+### Communication Between Components
 
 - Data Binding
-  - Mezi View a ViewModel se používá data binding pro synchronizaci dat.
+  - Data binding is used between View and ViewModel to synchronize data.
 - Event Handling
-  - Uživatelské vstupy z View jsou odesílány do ViewModelu, který je zpracovává a aktualizuje Model.
+  - User inputs from the View are sent to the ViewModel, which processes them and updates the Model.
 - Observers
-  - View sleduje (observes) LiveData objekty ve ViewModelu, což umožňuje reagovat na změny v datech bez nutnosti manuálního obnovování UI.
+  - The View observes LiveData objects in the ViewModel, enabling reactions to data changes without manual UI refreshes.
 
-Tato architektura poskytuje robustní základ pro aplikaci, zjednodušuje správu stavů a zlepšuje testovatelnost jednotlivých komponent.
+This architecture provides a robust foundation, simplifies state management, and improves testability of individual components.
 
-### Požadavky
+### Requirements
 
-#### Hardwarové požadavky
+#### Hardware Requirements
 
-- Zařízení
-  - Mobilní telefon nebo tablet s dotykovou obrazovkou.
-- Vibrační motor
-  - Zařízení by mělo mít vibrační motor pro funkci vibrací při herních akcích.
+- Device
+  - A smartphone or tablet with a touchscreen.
+- Vibration motor
+  - The device should have a vibration motor to support haptic feedback during gameplay.
 
-#### Softwarové požadavky
+#### Software Requirements
 
-- Operační systém
-  - Android OS verze 8.0 (Oreo) nebo novější.
-- Minimální verze SDK
-  - Android SDK verze 26.
-- Cílová verze SDK
-  - Android SDK verze 34.
-- Podpora Kotlinu
+- Operating system
+  - Android OS version 8.0 (Oreo) or newer.
+- Minimum SDK version
+  - Android SDK 26.
+- Target SDK version
+  - Android SDK 34.
+- Kotlin support
   - Kotlin JVM target 1.8.<br><br><br>
 
-#### Knihovny
+#### Libraries
 
 - [Jetpack Compose](https://developer.android.com/develop/ui/compose)
-  - Pro deklarativní UI, vyžaduje Kotlin compiler extension version 1.5.1.
+  - For declarative UI; requires Kotlin compiler extension version 1.5.1.
 - [Room Database](https://developer.android.com/jetpack/androidx/releases/room)
-  - Pro ukládání dat, verze 2.6.1, včetně podpory pro Kotlin Coroutines.
+  - For data storage, version 2.6.1, including support for Kotlin Coroutines.
 - [AndroidX Library](https://developer.android.com/jetpack/androidx/releases/lifecycle)
-  - Užívání AndroidX knihoven pro modernější a stabilnější komponenty UI a lifecycle management.
+  - Use of AndroidX libraries for modern, stable UI components and lifecycle management.
 - [Material Design 3](https://m3.material.io/develop/android/jetpack-compose)
-  - Použití komponent Material Design pro moderní vzhled a funkčnost.
+  - Material Design components for a modern look and functionality.
 
-#### Android oprávnění
+#### Android Permissions
 
-- Povolení
-  - Aplikace vyžaduje povolení pro vibrace (android.permission.VIBRATE).
+- Permissions
+  - The app requires the vibration permission (android.permission.VIBRATE).
 
-## 4. Návod na zprovoznění
+## 4. Setup Guide
 
-Stačí do zařízení přenést soubor `simple2048clone.apk` z archivu `apk.zip` a nainstalovat pomocí standardního postupu pro instalaci aplikací na systému Android z neznámých zdrojů. Aplikace je připravena k použití a nemá žádné další požadavky na konfiguraci.
+Simply transfer the executable file `simple2048clone.apk` to the device and install it using the standard Android process for apps from unknown sources (you will likely need to enable developer mode and allow installation from external sources or similar). The app is ready to use and requires no additional configuration.
 
-## 5. Struktura projektu
+## 5. Project Structure
 
-Projekt je organizován do několika balíčků:
-> Nyní se jako kořenová složka uvažuje `/app/src/main/java/cz/zcu/mvlach/simple2048clone`.
+The project is organized into several packages:
+> The root folder is currently considered `/app/src/main/java/cz/zcu/mvlach/simple2048clone`.
 
 - *ui*
-  - Obsahuje všechny komponenty a pohledy uživatelského rozhraní.
-  - V duchu Jetpack Compose jsou zde definovány styly a barvy, které se používají v aplikaci.
+  - Contains all UI components and views.
+  - In the spirit of Jetpack Compose, styles and colors used across the app are defined here.
 - *state*
-  - Definice stavů a správa stavů aplikace pro jednotlivé pohledy a logické části aplikace.
+  - Definitions and management of application state for individual views and logical parts of the app.
 - *viewmodel*
-  - Definice ViewModelu pro celou hru.
+  - The ViewModel definition for the entire game.
 - *game/logic*
-  - Herní logika a definice datových tříd pro hru.
-  - Moduly z tohoto balíčku představují celou logiku hry a manipulaci s dlaždicemi. Je možné je použít i mimo aplikaci pro testování herní logiky pomocí interakce z příkazové řádky.
+  - Game logic and data class definitions for the game.
+  - Modules in this package represent all game logic and tile manipulation. They can also be used outside the app to test the game logic via command-line interaction.
 - *db*
-  - Třídy pro práci s databází, včetně DAO (Data Access Object) a entit.
+  - Classes for working with the database, including DAOs (Data Access Objects) and entities.
 - *util*
-  - Pomocné třídy a funkce (managers pro spouštění zvuků a vibrací)
+  - Helper classes and functions (managers for playing sounds and vibrations).
 - *constants*
-  - Konstanty pro aplikaci (konfigurace, ...)<br><br>
+  - Application constants (configuration, ...)<br><br>
 
-> Nyní se jako kořenová složka uvažuje `/app/src/main/
+> The root folder is currently considered `/app/src/main/`
 
-Assety pro aplikaci jsou uloženy v adresáři *res*. Nachází se zde soubory s obrázky, ikonami, zvukovými efekty a dalšími zdroji pro aplikaci (např. XML soubory pro definice řetězců)
+Application resources are stored in the *res* directory. It contains images, icons, sound effects, and other assets (e.g., XML files for string definitions).
 
-Veškerý kód je dokumentován pomocí komentářů v anglickém jazyce. Komentáře jsou psány v souladu s [KDoc](https://kotlinlang.org/docs/kotlin-doc.html) standardem pro Kotlin.
+All code is documented with comments in English, written in accordance with the [KDoc](https://kotlinlang.org/docs/kotlin-doc.html) standard for Kotlin.
 
-## 6. Pohledy uživatelského rozhraní
+## 6. User Interface Views
 
-Všechny pohledy uživatelského rozhraní jsou vytvořeny pomocí Jetpack Compose a Material Design 3. Aplikace je optimalizována pro mobilní zařízení s dotykovou obrazovkou a podporuje orientaci obrazovky na výšku i na šířku. Pohledy jsou jednoduché, minimalistické a intuitivní, což zajišťuje pohodlné ovládání a snadnou orientaci pro uživatele. Všechny kritické akce jsou doprovázeny dialogovými okny, kde je uživatel informován o důležitých událostech a může potvrdit nebo zrušit akci. Mezi pohledy lze přepínat pomocí tlačítek na obrazovce nebo pomocí navigačních prvků systému Android. Aplikaci lze minimalizovat z hlavního menu.
+All UI views are created using Jetpack Compose and Material Design 3. The app is optimized for mobile touch devices and supports both portrait and landscape orientations. The views are simple, minimalist, and intuitive, ensuring comfortable control and easy navigation. All critical actions are accompanied by dialog windows informing the user of important events and allowing confirmation or cancellation. Users can switch between views using on-screen buttons or Android navigation elements. The app can be minimized from the main menu.
 
-### Hlavní menu
+### Main Menu
 
-Hlavní menu je prvním uživatelským rozhraním, které uživatelé uvidí po spuštění aplikace. Obsahuje následující možnosti:
+The main menu is the first UI screen users see after launching the app. It includes:
 
 - New Game
-  - Zahájí novou hru.
+  - Starts a new game.
 - Settings
-  - Umožňuje uživatelům upravit nastavení hry, jako je zvuk, vibrace a dosažitelné skóre.
+  - Allows users to adjust game settings such as sound, vibrations, and target score.
 - Leaderboards
-  - Zobrazí žebříček nejlepších hráčů s nastaveným požadovaným skóre (výchozí hodnota je 2048).
-  - Skóre jsou seřazena vzestupně.
+  - Displays the leaderboard of top players for the selected target score (default is 2048).
+  - Scores are sorted in ascending order.
 
-<img src="img/main_menu_phone.png" alt="Hlavní menu" width="300"/>
+<img src="img/main_menu_phone.png" alt="Main menu" width="300"/>
 
-<img src="img/main_menu_phone_landscape.png" alt="Hlavní menu na šířku" height="300"/><br><br><br><br>
+<img src="img/main_menu_phone_landscape.png" alt="Main menu in landscape" height="300"/><br><br><br><br>
 
-### Herní obrazovka
+### Game Screen
 
-Herní obrazovka je hlavní plochou, kde se odehrává hra. Zobrazuje:
+The game screen is the main area where the game is played. It displays:
 
-- Herní mřížku 4x4
-  - Kde se nacházejí všechny herní dlaždice.
-- Skóre
-  - Aktuální skóre hráče je zobrazeno na horní části obrazovky.
-- Nejlepší skóre
-  - Nejnižší dosažené skóre z minulých her je zobrazeno vedle aktuálního skóre.
+- 4x4 game grid
+  - Where all game tiles are placed.
+- Score
+  - The player's current score displayed at the top of the screen.
+- Best score
+  - The lowest score achieved in previous games displayed alongside the current score.
 
-Interakce na této obrazovce zahrnují posouvání dlaždic pomocí gest na dotykové obrazovce, možnost ukončení hry pomocí navigačního tlačítka zpět a možnost zresetování hry pomocí tlačítka na obrazovce. Tyto akce jsou doprovázeny dialogovými okny. Herní interakce je doprovázena zvukovými efekty a vibracemi. Obrazovka se škáluje podle velikosti obrazovky zařízení a podle orientace obrazovky.
+Interactions on this screen include sliding tiles via touch gestures, exiting the game using the back navigation button, and resetting the game using an on-screen button. These actions are accompanied by dialogs. Gameplay is accompanied by sound effects and vibrations. The screen scales according to device screen size and orientation.
 
-<img src="img/game_session.png" alt="Herní obrazovka na výšku" width="300"/> 
+<img src="img/game_session.png" alt="Game screen in portrait" width="300"/> 
 
-<img src="img/game_session_landscape.png" alt="Herní obrazovka na šířku" height="300"/>
+<img src="img/game_session_landscape.png" alt="Game screen in landscape" height="300"/>
 
-<img src="img/game_session_leave_prompt.png" alt="Dialogové okno pro ukončení hry" width="300"/>
+<img src="img/game_session_leave_prompt.png" alt="Dialog window for exiting the game" width="300"/>
 
-Škálování pro tabletová zařízení:
+Scaling for tablet devices:
 
-<img src="img/game_session_tablet_landscape.png" alt="Herní obrazovka na tabletu" height="300"/><br><br>
+<img src="img/game_session_tablet_landscape.png" alt="Game screen on a tablet" height="300"/><br><br>
 
-### Obrazovka výhry
+### Win Screen
 
-Obrazovka výhry se zobrazí, když hráč dosáhne požadovaného skóre. Obsahuje:
+The win screen appears when the player reaches the target score. It includes:
 
-- Skóre
-- Input pro zadání jména hráče
-- Tlačítko pro potvrzení skóre
+- Score
+- Input for entering the player's name
+- Button to confirm the score
 
-<img src="img/game_win.png" alt="Obrazovka výhry" width="300"/>
+<img src="img/game_win.png" alt="Win screen" width="300"/>
 
-### Obrazovka nastavení
+### Settings Screen
 
-Na obrazovce nastavení mohou uživatelé:
+On the settings screen, users can:
 
-- Zapnout/Vypnout zvuky
-  - Přepínač pro zapnutí nebo vypnutí zvukových efektů.
-- Vybrat obtížnost
-  - Umožňuje uživatelům vybrat požadované skóre pro výhru (výchozí hodnota je 2048).
-- Resetovat skóre
-  - Tlačítko pro smazání všech dosažených skóre z databáze.
+- Turn sounds On/Off
+  - A switch to enable or disable sound effects.
+- Select difficulty
+  - Allows users to select the target score for winning (default is 2048).
+- Reset scores
+  - A button to delete all recorded scores from the database.
 
-<img src="img/settings_phone.png" alt="Obrazovka nastavení" width="300"/>
+<img src="img/settings_phone.png" alt="Settings screen" width="300"/>
 
-<img src="img/settings_prompt.png" alt="Dialogové okno pro resetování skóre" width="300"/>
+<img src="img/settings_prompt.png" alt="Dialog window for resetting scores" width="300"/>
 
-## Obrazovka Žebříčku nejlepších hráčů
+## Leaderboards Screen
 
-Zobrazuje seznam skóre dosažených ve hře. Každý záznam obsahuje jméno hráče a skóre. Tato obrazovka podporuje motivaci hráčů k zlepšování svých výkonů. Seznamem lze posouvat nahoru a dolů dle potřeby.
+Displays a list of scores achieved in the game. Each record includes the player's name and score. This screen supports motivating players to improve their performance. The list can be scrolled as needed.
 
-<img src="img/leaderboards.png" alt="Obrazovka žebříčku nejlepších hráčů" width="300"/>
+<img src="img/leaderboards.png" alt="Leaderboards screen" width="300"/>
 
-Pohled si umí poradit s prázdným seznamem nejlepších hráčů.
+The view gracefully handles an empty leaderboard.
 
-<img src="img/leaderboards_empty.png" alt="Obrazovka žebříčku nejlepších hráčů bez záznamů" width="300"/>
+<img src="img/leaderboards_empty.png" alt="Leaderboards screen with no records" width="300"/>
 
-## 7. Testování
+## 7. Testing
 
-Aplikace byla testována pouze pomocí manuálních testů. Testování bylo zaměřeno na ověření funkčnosti hry a správného chování herní logiky. V rámci projektu proběhlo testování na 2 virtálních zařízeních:
+The application was tested using manual tests only. Testing focused on verifying game functionality and correct behavior of the game logic. Within the project, testing was conducted on 2 virtual devices:
 
-- Mobilní telefon Pixel 3a
+- Pixel 3a smartphone
   - Android 14
   - API 34
-- Tablet Pixel
+- Pixel Tablet
   - Android 9
   - API 28
 
-Aplikace byla také testována na fyzickém zařízení Sony Xperia 5 II.
+The app was also tested on a physical Sony Xperia 5 II device.
 
-Na všech zařízeních byla aplikace spuštěna a hra byla hrána několikrát. Bylo ověřeno, že hra reaguje na uživatelské vstupy, že herní logika funguje správně a že aplikace správně zobrazuje všechny pohledy uživatelského rozhraní. Bylo také ověřeno, že aplikace správně reaguje na změny orientace obrazovky a že stav hry je zachován i po změně orientace obrazovky a přerušení aplikace (např. hovor, minimalizace). Při ukončení aplikace je stav hry ztracen a aplikace se vždy spustí s hlavním menu. Všechna skóre a uživatelská nastavení jsou ukládány do lokální databáze Room Database a jsou trvale uložena i po ukončení aplikace.
+On all devices, the app ran and the game was played multiple times. It was verified that the game responds to user inputs, that the game logic works correctly, and that the app correctly displays all UI views. It was also verified that the app responds correctly to orientation changes and that the game state is preserved after orientation changes and interruptions (e.g., phone calls, minimizing the app). When the app is closed, the game state is lost and the app always starts with the main menu. All scores and user settings are stored in a local Room Database and persist even after the app is closed.
 
-## 8. Algoritmické a implementační detaily
+## 8. Algorithmic and Implementation Details
 
-Vstupní bod aplikace je třída `MainActivity.kt`, která obsahuje hlavní logiku pro spuštění aplikace a navigaci mezi jednotlivými pohledy pomocí stavů. Na základě stavu aplikace se výkonná větev kódu *&bdquo;zanořuje&ldquo;* do odpovídajích pohledů kde se děje další logika. V modulu se nejdříve inicializují všechny potřebné zdroje (databáze, zvukový a vibrační manažer, ...) a následně se spouští hlavní pohled aplikace. Interakci s daty zajišťuje `GameViewModel`.
+The app's entry point is the `MainActivity.kt` class, which contains the main logic for launching the app and navigating between views based on state. Depending on the app state, the execution branch “dives” into the corresponding views where further logic happens. In this module, all necessary resources (database, sound and vibration managers, etc.) are initialized first, and then the app's main view is launched. Data interaction is handled by `GameViewModel`.
 
-### Logika samotné hry
+### Core Game Logic
 
-Herní logika je implementována v balíčku `game/logic`. Obsahuje modul `Game2048Session.kt` kde je implementována veškerá logika hry. Hra je reprezentována dvourozměrným polem integerů (kdy č9slo 0 reprezentuje prázdné pole). Algoritmus pro posuv a sloučení dlaždic funguje na jednoduchém principu procházení pole ve správném směru a postupném posouvání a sloučení dlaždic. Pro zjištění konce hry je simulován pohyb do všech směrů a pokud nedojde k aktualizaci pole, je herní stav nastaven na konec hry.
+The game logic is implemented in the `game/logic` package. It includes the `Game2048Session.kt` module where all game logic is implemented. The game is represented by a two-dimensional array of integers (where the number 0 represents an empty cell). The algorithm for moving and merging tiles works by traversing the array in the appropriate direction and progressively shifting and merging tiles. To detect the end of the game, movement is simulated in all directions, and if the array does not change, the game state is set to game over.
 
-### Správa stavů
+### State Management
 
-Správa stavů je řešena použitím Flow State, klíčových slov `remember` a používání databáze. Stavy jsou reprezentovány pomocí tříd a objektů, které obsahují veškeré informace o stavu aplikace. Stavy jsou reaktivní a reagují na změny dat. ViewModel obsahuje veškerou byznys logiku a správu stavů pro UI. Při aktualizaci stavů byla potřeba data upravovat na co nejvyšší úrovni (tedy většinou vytvářet upravené kopie dat a přiřazovat je referencím), aby docházelo k reaktivním změnám stavů, které ovlivňují UI.
+State management is handled using Flow State, the `remember` keywords, and the database. States are represented by classes and objects that contain all information about the app state. States are reactive and respond to data changes. The ViewModel contains all business logic and state management for the UI. When updating states, data needed to be adjusted at the highest possible level (usually by creating modified copies and assigning them to references) to ensure reactive state changes that affect the UI.
 
-### Ukládání dat
+### Data Storage
 
-Data jsou ukládána do lokální databáze Room Database. Pro ukládání skóre a uživatelských nastavení byla vytvořena třída `AppDatabase.kt`, která používá definice entit a DAO, které se nacházejí ve stejném balíčku. Data jsou ukládána do databáze v reálném čase a jsou trvale uložena i po ukončení aplikace. Při spuštění aplikace jsou data načtena z databáze a zobrazena v UI.
+Data is stored in a local Room Database. For saving scores and user settings, the `AppDatabase.kt` class was created, which uses entity and DAO definitions located in the same package. Data is stored in real time and persists even after the app is closed. On app launch, data is loaded from the database and displayed in the UI.
 
-### Zvukové efekty a vibrace
+### Sound Effects and Vibrations
 
-Zvukové efekty a vibrace jsou implementovány pomocí tříd `SoundManager.kt` a `VibrationManager.kt`. Zvukové efekty jsou spouštěny při různých herních akcích, jako je posunutí dlaždice, sloučení dlaždic a výhra. Vibrace jsou spouštěny při stejných akcích. Zvukové efekty a vibrace jsou volitelné a mohou být zapnuty nebo vypnuty v nastavení aplikace. Toto nastavení si manažer pamatuje a není potřeba ho kontrolovat v každé části aplikace. Informace o povolení zvukových efektů a vibrací jsou ukládány do lokální databáze a jsou trvale uloženy i po ukončení aplikace.
+Sound effects and vibrations are implemented using the `SoundManager.kt` and `VibrationManager.kt` classes. Sound effects are triggered for various game actions such as moving a tile, merging tiles, and winning. Vibrations are triggered for the same actions. Both features are optional and can be enabled or disabled in the settings. The manager remembers this setting, so it does not need to be checked throughout the app. Information about whether sounds and vibrations are enabled is stored in the local database and persists after the app is closed.
 
-### Pohledy uživatelského rozhraní
+### UI Views
 
-Všechny pohledy uživatelského rozhraní jsou vytvořeny standardním postupem pomocí Jetpack Compose. Každý pohled se skládá z nativních Compose komponent a pokud je příliš složitý, je rozdělen do menších vlastních komponent využívajících nativních Compose komponent. Všechny pohledy shraňují svoje vlastní komponenty. Všechny pohledy se nacházejí v balíčku *ui/screens* a jsou rozděleny do samostatných souborů pro lepší organizaci a čitelnost kódu.
+All UI views are built in the standard way using Jetpack Compose. Each view consists of native Compose components, and if a view is too complex, it is split into smaller custom components that use native Compose components. Each view encapsulates its own components. All views are located in the *ui/screens* package and are split into separate files for better organization and readability.
 
-## 9. Závěr
+## 9. Conclusion
 
-Projekt Simple2048Clone byl úspěšně dokončen s cílem poskytnout uživatelům zábavnou a výzev plnou logickou hru, která je zároveň jednoduchá a přístupná pro všechny věkové kategorie. Vytvořením této aplikace byla dosažena hlubší porozumění moderním principům vývoje aplikací pro platformu Android s využitím Kotlinu a Jetpack Compose, což umožnilo efektivní práci s uživatelským rozhraním a daty. Výsledná aplikace plní všechny autorem stanovené cíle. Také poskytuje základ, na kterém lze stavět další rozšíření. Možnosti budoucího rozvoje zahrnují implementaci animací pro pohyby dlaždic, vylepšení uživatelského rozhraní a přidání dalších funkcí, jako je možnost sdílení skóre pomocí online propojení, atd. Pro aplikaci složitějšího charakteru by bylo vhodné zvážit použití knihoven, či jiného frameworku než Jetpack Compose, který je vhodnější pro jednodušší aplikace. Finální hra poskytuje uživateli standardní herní zážitek hry 2048, umožnuje uživateli na míru nastavit obtížnost (podle požadovaného skóre) a uchovává žebříček nejlepších hráčů, kterým poskytuje kompetetivního ducha soutěže. Aplikace zvládá správně reagovat na uživatelské vstupy, ukládat data do lokální databáze a zobrazovat správně požadované pohledy uživatelského rozhraní.
+The Simple2048Clone project was successfully completed with the aim of providing users with an enjoyable, challenging logic game that is simple and accessible to all age groups. Developing this application led to a deeper understanding of modern principles of Android development using Kotlin and Jetpack Compose, enabling efficient work with the UI and data. The resulting app meets all goals set by the author and provides a foundation for further extensions. Potential future improvements include implementing animations for tile movements, enhancing the UI, and adding features such as sharing scores online, etc. For a more complex application, it may be appropriate to consider using additional libraries or a framework other than Jetpack Compose, which is better suited to simpler apps. The final game delivers the standard 2048 experience, allows users to tailor difficulty (by choosing the target score), and maintains a leaderboard that fosters a competitive spirit. The app correctly responds to user inputs, saves data to the local database, and displays the required UI views correctly.
