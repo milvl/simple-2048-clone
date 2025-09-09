@@ -1,0 +1,21 @@
+# force Kotlin as the main language
+*.kt linguist-detectable=true
+*.kt linguist-language=Kotlin
+
+# mark TOML as detectable (libs.versions.toml)
+*.toml linguist-detectable=true
+
+# resources should not count as source code
+*.xml linguist-detectable=false
+*.png linguist-detectable=false
+*.webp linguist-detectable=false
+*.wav linguist-detectable=false
+*.ico linguist-detectable=false
+
+# documentation files
+*.md linguist-detectable=false
+*.pdf linguist-detectable=false
+*.txt linguist-detectable=false
+
+# ignore Gradle wrapper binary
+gradle-wrapper.jar linguist-vendored
